@@ -1,4 +1,5 @@
 import {
+    Entity,
     EntityBlueprint,
     EntityPage,
     EntityPropertySort,
@@ -41,6 +42,7 @@ import { EntityQueryBuilder } from "./entity-query-builder";
 import { EntityQueryExecutionContext } from "./entity-query-execution-context";
 import { EntityServiceContainer } from "./entity-service-container";
 import {
+    EntityMutationOptions,
     HydrateArguments,
     QueryArguments,
     QueryCacheOptions,
@@ -48,6 +50,10 @@ import {
 import { executeQuery } from "./functions/execute-query.fn";
 import { describeHydration } from "./hydration/functions/describe-hydration.fn";
 import { executeDescribedHydration } from "./hydration/functions/execute-described-hydration.fn";
+import { executePlannedMutation } from "./mutation-v4/functions/execute-planned-mutation.fn";
+import { planMutation } from "./mutation-v4/functions/plan-mutation.fn";
+import { EntityMutation } from "./mutation-v4/structures/entity-mutation";
+import { ExecutedEntityMutation } from "./mutation-v4/structures/executed-entity-mutation";
 import { EntityChangeset } from "./mutation/entity-changeset";
 import { expandSourcedSelection } from "./sourcing/functions/expand-source-selection.fn";
 import { toSourcedEntities } from "./sourcing/to-sourced-entities.fn";
@@ -70,7 +76,12 @@ export class EntityWorkspace {
 
     in<T extends Class | Class[]>(blueprint: T): EntityMutationBuilder<T> {
         const schema = this.#services.getCatalog().getSchemaByBlueprint(blueprint);
-        return new EntityMutationBuilder(schema, args => new EntityChangeset({ ...args, services: this.#services }));
+        return new EntityMutationBuilder(
+            schema,
+            args => new EntityChangeset({ ...args, services: this.#services }),
+            (mutation, options) => this.#mutateV4(mutation, options),
+            (mutation, options) => this.#mutateV5(mutation, options),
+        );
     }
 
     map<B extends Class>(blueprint: B): EntityMapper<B> {
@@ -384,5 +395,35 @@ export class EntityWorkspace {
             map(() => undefined),
             startWith(undefined),
         );
+    }
+
+    async #mutateV4(mutation: EntityMutation, options: EntityMutationOptions): Promise<Entity[]> {
+        const plannedMutation = planMutation(this.#services, mutation);
+
+        if (plannedMutation === undefined) {
+            return mutation.getNextEntities().slice();
+        }
+
+        const executed = await executePlannedMutation(this.#services, plannedMutation, options);
+
+        return executed.getNext();
+    }
+
+    async #mutateV5(
+        mutation: EntityMutation,
+        options: EntityMutationOptions,
+    ): Promise<ExecutedEntityMutation<Entity[]>> {
+        const plannedMutation = planMutation(this.#services, mutation);
+
+        if (plannedMutation === undefined) {
+            // no changes to be made
+            return new ExecutedEntityMutation(
+                mutation.getNextEntities().slice(),
+                mutation.getPreviousEntities()?.slice() ?? [],
+                [],
+            );
+        }
+
+        return executePlannedMutation(this.#services, plannedMutation, options);
     }
 }

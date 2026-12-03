@@ -25,8 +25,8 @@ export class EntityMutation {
 
     readonly #type: EntityMutationType;
     readonly #schema: EntitySchema;
-    #entities: Entity[];
     readonly #selection?: EntityRelationSelection;
+    #entities: Entity[];
     #previous?: Entity[];
 
     getType(): EntityMutationType {

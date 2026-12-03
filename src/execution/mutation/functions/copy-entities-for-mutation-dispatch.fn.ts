@@ -9,12 +9,12 @@ export type CopiesForMutationDispatch = DispatchedCopies & {
 export function copyEntitiesForMutationDispatch(
     mutation: AcceptedEntityMutation,
     entities: readonly Entity[],
-    isSave = false,
+    isSaveOrUpdate = false,
 ): CopiesForMutationDispatch {
     const schema = mutation.getSchema();
     const selection = getSelection(schema, mutation.getSelection());
     const predicate = (relation: EntityRelationProperty, entity: Entity) =>
-        isSave || relation.isEmbedded() || mutation.includesEntity(entity);
+        isSaveOrUpdate || relation.isEmbedded() || mutation.includesEntity(entity);
     const copies = copyEntities(schema, entities, selection, predicate);
 
     return { copies, ...mapDispatchedCopies(schema, selection, copies, entities, predicate) };

@@ -12,10 +12,22 @@ function normalizeEntitiesCore(
         const name = relation.getName();
 
         if (selection && selection[name] === undefined) {
+            if (relation.isJoined()) {
+                for (const entity of entities) {
+                    delete entity[name];
+                }
+            }
+
             continue;
         }
 
         const relatedEntities = relation.readValuesFlat(entities);
+
+        if (relation.isJoined()) {
+            for (const entity of entities) {
+                delete entity[name];
+            }
+        }
 
         if (!relatedEntities.length) {
             continue;
@@ -24,10 +36,6 @@ function normalizeEntitiesCore(
         const relatedSchema = relation.getRelatedSchema();
 
         if (relation.isJoined()) {
-            for (const entity of entities) {
-                delete entity[name];
-            }
-
             if (!normalized.has(relatedSchema)) {
                 normalized.set(relatedSchema, []);
             }

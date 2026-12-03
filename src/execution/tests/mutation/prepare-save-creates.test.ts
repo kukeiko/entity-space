@@ -25,7 +25,7 @@ describe("prepareSave(): creates", () => {
         const createSong = repository.useMusic().useCreateSong();
 
         // act
-        const changeset = workspace.in(SongBlueprint).prepareSave(songs);
+        const changeset = workspace.in(SongBlueprint).prepareSave_deleteMe(songs);
         const summary = await changeset.execute();
 
         // assert

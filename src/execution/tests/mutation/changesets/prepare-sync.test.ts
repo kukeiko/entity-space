@@ -80,7 +80,7 @@ describe("prepareSync()", () => {
                 useMutators();
 
                 // act
-                const changeset = workspace.in(SongBlueprint).prepareSync(next, previous);
+                const changeset = workspace.in(SongBlueprint).prepareSync_deleteMe(next, previous);
 
                 // assert
                 expect(changeset.getItems().map(item => [item.type, item.entity.name])).toEqual(
@@ -101,7 +101,7 @@ describe("prepareSync()", () => {
                 const mutators = useMutators();
 
                 // act
-                const changeset = workspace.in(SongBlueprint).prepareSync(next, previous);
+                const changeset = workspace.in(SongBlueprint).prepareSync_deleteMe(next, previous);
                 const summary = await changeset.execute();
 
                 // assert
@@ -124,7 +124,7 @@ describe("prepareSync()", () => {
                 // arrange
                 const mutators = useMutators();
                 backend.rejectName("removed", [EntityMutatorType.Delete]);
-                const changeset = workspace.in(SongBlueprint).prepareSync(next, previous);
+                const changeset = workspace.in(SongBlueprint).prepareSync_deleteMe(next, previous);
 
                 // act
                 const first = await changeset.execute();
@@ -153,7 +153,7 @@ describe("prepareSync()", () => {
             backend.useSongs(EntityMutatorType.Save);
 
             // act & assert
-            expect(() => workspace.in(SongBlueprint).prepareSync(next, previous)).toThrow(
+            expect(() => workspace.in(SongBlueprint).prepareSync_deleteMe(next, previous)).toThrow(
                 /not all mutations have been accepted/,
             );
         });
@@ -165,7 +165,7 @@ describe("prepareSync()", () => {
             // act
             const summary = await workspace
                 .in(SongBlueprint)
-                .prepareSync([...next, previous[2]], previous)
+                .prepareSync_deleteMe([...next, previous[2]], previous)
                 .execute();
 
             // assert
@@ -178,7 +178,7 @@ describe("prepareSync()", () => {
             const del = backend.useSongs(EntityMutatorType.Delete);
 
             // act
-            const changeset = workspace.in(SongBlueprint).prepareSync([], previous);
+            const changeset = workspace.in(SongBlueprint).prepareSync_deleteMe([], previous);
             await changeset.execute();
 
             // assert
@@ -195,7 +195,7 @@ describe("prepareSync()", () => {
             // act
             const summary = await workspace
                 .in(SongBlueprint)
-                .prepareSync(structuredClone(previous), previous)
+                .prepareSync_deleteMe(structuredClone(previous), previous)
                 .execute();
 
             // assert
@@ -211,7 +211,7 @@ describe("prepareSync()", () => {
             backend.rejectName("removed", [EntityMutatorType.Delete]);
 
             // act
-            const summary = await workspace.in(SongBlueprint).prepareSync(next, previous).execute();
+            const summary = await workspace.in(SongBlueprint).prepareSync_deleteMe(next, previous).execute();
 
             // assert
             expect(summary.status).toEqual("partial");
@@ -228,7 +228,7 @@ describe("prepareSync()", () => {
             // act
             const error = await workspace
                 .in(SongBlueprint)
-                .sync(next, previous)
+                .sync_deleteMe(next, previous)
                 .catch(error => error);
             backend.clearRejections();
             const changeset = (error as EntityMutationError).changeset;
@@ -273,7 +273,7 @@ describe("prepareSync()", () => {
                 const changeset = workspace
                     .in(ArtistBlueprint)
                     .select(select)
-                    .prepareSync([structuredClone(previous[0])], previous);
+                    .prepareSync_deleteMe([structuredClone(previous[0])], previous);
                 const summary = await changeset.execute();
 
                 // assert
@@ -295,7 +295,7 @@ describe("prepareSync()", () => {
                 const changeset = workspace
                     .in(ArtistBlueprint)
                     .select(select)
-                    .prepareSync([structuredClone(previous[0])], previous);
+                    .prepareSync_deleteMe([structuredClone(previous[0])], previous);
                 const summary = await changeset.execute();
 
                 // assert
@@ -322,7 +322,7 @@ describe("prepareSync()", () => {
             const changeset = workspace
                 .in(ArtistBlueprint)
                 .select(select)
-                .prepareSync([structuredClone(previous[0])], previous);
+                .prepareSync_deleteMe([structuredClone(previous[0])], previous);
             const summary = await changeset.execute();
 
             // assert
@@ -340,7 +340,7 @@ describe("prepareSync()", () => {
             // act
             await workspace
                 .in(ArtistBlueprint)
-                .prepareSync([structuredClone(previous[0])], previous)
+                .prepareSync_deleteMe([structuredClone(previous[0])], previous)
                 .execute();
 
             // assert
@@ -357,7 +357,7 @@ describe("prepareSync()", () => {
                 workspace
                     .in(ArtistBlueprint)
                     .select(select)
-                    .prepareSync([structuredClone(previous[0])], previous),
+                    .prepareSync_deleteMe([structuredClone(previous[0])], previous),
             ).toThrow(/not all mutations have been accepted/);
         });
 
@@ -375,7 +375,7 @@ describe("prepareSync()", () => {
             const changeset = workspace
                 .in(ArtistBlueprint)
                 .select(select)
-                .prepareSync([kept, artist("added", { songs: [song("F")] })], previous);
+                .prepareSync_deleteMe([kept, artist("added", { songs: [song("F")] })], previous);
             const summary = await changeset.execute();
 
             // assert
@@ -400,7 +400,7 @@ describe("prepareSync()", () => {
             kept.songs = [kept.songs![0]];
 
             // act
-            const changeset = workspace.in(ArtistBlueprint).select(select).prepareSync([kept], previous);
+            const changeset = workspace.in(ArtistBlueprint).select(select).prepareSync_deleteMe([kept], previous);
             const summary = await changeset.execute();
 
             // assert
@@ -432,7 +432,7 @@ describe("prepareSync()", () => {
             const changeset = workspace
                 .in(ArtistBlueprint)
                 .select(select)
-                .prepareSync([artist("added", { songs: [song("F")] })], previous);
+                .prepareSync_deleteMe([artist("added", { songs: [song("F")] })], previous);
             const summary = await changeset.execute();
 
             // assert

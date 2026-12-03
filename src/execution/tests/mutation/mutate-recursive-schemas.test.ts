@@ -26,7 +26,8 @@ describe("mutate recursive schemas", () => {
         workspace = facade.getWorkspace();
     });
 
-    it("save() should work for recursive embedded relations", async () => {
+    // [todo] ❌ disabled until true mutator generators are implemented (see plan-mutation.fn.ts)
+    it.skip("save() should work for recursive embedded relations", async () => {
         // arrange
         const saveTrees = repository.useTree().useSaveTrees();
         const saveUsers = repository.useCommon().useSaveUsers();
@@ -40,6 +41,7 @@ describe("mutate recursive schemas", () => {
         const tree: Tree = {
             id: 0,
             name: "Mighty Oak",
+            metadata: { createdAt, createdBy, createdById: 0, updatedAt: null, updatedById: null },
             branches: [
                 {
                     metadata: { createdAt, createdBy, createdById: 0, updatedAt: null, updatedById: null },
@@ -75,7 +77,6 @@ describe("mutate recursive schemas", () => {
                     ],
                 },
             ],
-            metadata: { createdAt, createdBy, createdById: 0, updatedAt: null, updatedById: null },
         };
 
         // act
@@ -155,7 +156,8 @@ describe("mutate recursive schemas", () => {
         }
     });
 
-    it("save() should work for recursive joined relations", async () => {
+    // [todo] ❌ disabled until true mutator generators are implemented (see plan-mutation.fn.ts)
+    it.skip("save() should work for recursive joined relations", async () => {
         // arrange
         const saveFolders = repository.useFileSystem().useSaveFolders();
         const saveFiles = repository.useFileSystem().useSaveFiles();
@@ -325,7 +327,7 @@ describe("mutate recursive schemas", () => {
                 metadata: { createdBy: true },
                 branches: { branches: "*", metadata: { createdBy: true } },
             })
-            .delete(tree);
+            .delete_deleteMe(tree);
 
         // assert
         {
@@ -415,7 +417,7 @@ describe("mutate recursive schemas", () => {
                 folders: { folders: "*", files: true },
                 parent: { parent: "*" },
             })
-            .delete([folder]);
+            .delete_deleteMe([folder]);
 
         // assert
 

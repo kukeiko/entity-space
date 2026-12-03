@@ -13,4 +13,5 @@ export * from "./path";
 export * from "./permutate-entries.fn";
 export * from "./primitive";
 export * from "./types";
+export * from "./unique.fn";
 export * from "./unwrap-maybe-async.fn";

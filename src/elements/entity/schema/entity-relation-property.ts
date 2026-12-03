@@ -218,10 +218,56 @@ export class EntityRelationProperty extends EntityProperty {
             .filter(entryValueIs(isNotNullsy));
     }
 
+    isJoinedFromId(): boolean {
+        const idPaths = new Set(
+            this.getSchema()
+                .getIdPaths()
+                .map(path => path.toString()),
+        );
+        return this.getJoinFrom().some(joinFromPath => idPaths.has(joinFromPath.toString()));
+    }
+
+    isJoinedWith(entity: Entity, related: Entity): boolean {
+        if (this.joinFromIsContainer()) {
+            throw new Error("not implemented yet");
+        }
+
+        const [joinsFrom, joinsTo] = [this.getJoinFrom(), this.getJoinTo()];
+
+        for (let i = 0; i < joinsFrom.length; i++) {
+            let [joinFrom, joinTo] = [joinsFrom[i], joinsTo[i]];
+
+            if (readPath(joinFrom, entity) !== readPath(joinTo, related)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    writeJoin(entity: Entity, related: Entity): void {
+        if (this.joinFromIsContainer()) {
+            throw new Error("not implemented yet");
+        }
+
+        const [joinsFrom, joinsTo] = [this.getJoinFrom(), this.getJoinTo()];
+
+        for (let i = 0; i < joinsFrom.length; i++) {
+            let [joinFrom, joinTo] = [joinsFrom[i], joinsTo[i]];
+
+            if (this.isOutbound()) {
+                writePath(joinFrom, entity, readPath(joinTo, related) ?? 0);
+            } else {
+                writePath(joinTo, related, readPath(joinFrom, entity) ?? 0);
+            }
+        }
+    }
+
     writeJoins(entities: readonly Entity[]): void {
         const [joinsFrom, joinsTo] = [this.getJoinFrom(), this.getJoinTo()];
 
         for (const entity of entities) {
+            // [todo] ❌ this case was written by AI - I guess it was missing?
             if (this.isOutbound() && this.joinFromIsContainer()) {
                 const value = this.readValue(entity);
 
@@ -246,15 +292,7 @@ export class EntityRelationProperty extends EntityProperty {
             }
 
             for (const related of this.readValueAsArray(entity)) {
-                for (let i = 0; i < joinsFrom.length; i++) {
-                    let [joinFrom, joinTo] = [joinsFrom[i], joinsTo[i]];
-
-                    if (this.isOutbound()) {
-                        writePath(joinFrom, entity, readPath(joinTo, related) ?? 0);
-                    } else {
-                        writePath(joinTo, related, readPath(joinFrom, entity) ?? 0);
-                    }
-                }
+                this.writeJoin(entity, related);
             }
         }
     }

@@ -25,7 +25,7 @@ describe("prepareDelete()", () => {
         repository.useMusic().useEntities({ songs });
 
         // act
-        const changeset = workspace.in(SongBlueprint).prepareDelete(songs);
+        const changeset = workspace.in(SongBlueprint).prepareDelete_deleteMe(songs);
         const summary = await changeset.execute();
 
         // assert
@@ -47,7 +47,7 @@ describe("prepareDelete()", () => {
         repository.useMusic().useEntities({ songs });
 
         // act
-        const changeset = workspace.in(SongBlueprint).prepareDelete(songs);
+        const changeset = workspace.in(SongBlueprint).prepareDelete_deleteMe(songs);
         const summary = await changeset.execute();
 
         // assert
@@ -67,7 +67,7 @@ describe("prepareDelete()", () => {
 
         const deleteSong = repository.useMusic().useDeleteSongIfOddId();
         repository.useMusic().useEntities({ songs });
-        const changeset = workspace.in(SongBlueprint).prepareDelete(songs);
+        const changeset = workspace.in(SongBlueprint).prepareDelete_deleteMe(songs);
         await changeset.execute();
         deleteSong.mockClear();
 

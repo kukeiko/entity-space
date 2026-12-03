@@ -8,10 +8,14 @@ import {
     EntityQuery,
     EntityQueryParameters,
     EntityRelationProperty,
+    EntityRelationSelection,
     EntitySchema,
     EntitySelection,
     EntitySort,
     entityToId,
+    entityToQuery,
+    getDefaultSelection,
+    getSelection,
     isHydrated,
     joinEntities,
     matchesCriterion,
@@ -36,6 +40,16 @@ export class EntityCache {
     readonly #stores = new Map<string, EntityStore>();
     readonly #queryCache = new EntityQueryCache();
     readonly #cachedQueriesChanged = new Subject<void>();
+
+    has(schema: EntitySchema, id: Entity): boolean {
+        return this.get(schema, id) !== undefined;
+    }
+
+    get(schema: EntitySchema, id: Entity, selection?: EntityRelationSelection): Entity | undefined {
+        const query = entityToQuery(schema, id, selection ? getDefaultSelection(schema, undefined, selection) : {});
+
+        return this.query(query)[0];
+    }
 
     query(query: EntityQuery, strictHydration = true, applyDefaultSort = true): Entity[] {
         const schema = query.getSchema();
@@ -86,6 +100,37 @@ export class EntityCache {
         this.#cachedQueriesChanged.next();
     }
 
+    upsert(
+        schema: EntitySchema,
+        selection: EntityRelationSelection,
+        entities: readonly Entity[],
+        context?: EntityQueryExecutionContext,
+    ): void {
+        this.#upsert(
+            schema,
+            entities,
+            getSelection(schema, selection),
+            undefined,
+            entitiesToCriterion(entities, schema.getIdPaths()),
+            undefined,
+            undefined,
+            context,
+        );
+    }
+
+    upsertCreated(schema: EntitySchema, previous: Entity, created: Entity): void {
+        const store = this.#getStore(schema);
+        store.upsertCreated(previous, created);
+
+        for (const store of this.#stores.values()) {
+            store.updateJoins(schema, previous, created);
+        }
+    }
+
+    getCreatedId(schema: EntitySchema, previous: Entity): Entity | undefined {
+        return this.#getStore(schema).getCreatedId(previous);
+    }
+
     #upsert(
         schema: EntitySchema,
         entities: readonly Entity[],
@@ -101,6 +146,7 @@ export class EntityCache {
 
         for (const [schema, entities] of normalized) {
             const store = this.#getStore(schema);
+            // [todo] ❓ this seems very wrong? we're storing related entities by criterion of root entities
             store.upsert(entities, parameters, criterion, sort, page, context);
         }
     }
@@ -215,7 +261,7 @@ export class EntityCache {
             const relatedPrevious = relation.readValuesFlat(previous);
 
             if (relatedPrevious.length) {
-                // [odo] 🧪 needs testing
+                // [todo] 🧪 needs testing
                 const relatedNext = relation.readValuesFlat(next);
                 const relatedPreviousQuery = entitiesToQuery(relation.getRelatedSchema(), relatedPrevious, selected);
                 this.#evictRemovedFromCache(relatedPreviousQuery, relatedNext);

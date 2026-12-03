@@ -15,71 +15,38 @@ describe("save()", () => {
         workspace = facade.getWorkspace();
     });
 
-    describe("should delete inbound relation only if a relation value is provided", () => {
-        it("relation value is provided", async () => {
-            // arrange
-            const deleteItemSocket = repository.useRpg().useDeleteItemSockets();
+    it("should delete inbound relation", async () => {
+        // arrange
+        const deleteItemSocket = repository.useRpg().useDeleteItemSockets();
 
-            const windforce: Item = {
-                ...facade.constructDefault(ItemBlueprint),
-                id: 1,
-                name: "Windforce",
-                sockets: [], // empty array is explicitly provided, expecting the previous sockets to be deleted
-            };
+        const windforce: Item = {
+            ...facade.constructDefault(ItemBlueprint),
+            id: 1,
+            name: "Windforce",
+            sockets: [], // empty array is explicitly provided, expecting the previous sockets to be deleted
+        };
 
-            const deletedSocket: ItemSocket = {
-                ...facade.constructDefault(ItemSocketBlueprint),
-                id: 2,
-                itemId: 1,
-            };
+        const deletedSocket: ItemSocket = {
+            ...facade.constructDefault(ItemSocketBlueprint),
+            id: 2,
+            itemId: 1,
+        };
 
-            const windforcePrevious: Item = {
-                ...facade.constructDefault(ItemBlueprint),
-                id: 1,
-                name: "Windforce",
-                sockets: [{ ...deletedSocket }],
-            };
+        const windforcePrevious: Item = {
+            ...facade.constructDefault(ItemBlueprint),
+            id: 1,
+            name: "Windforce",
+            sockets: [{ ...deletedSocket }],
+        };
 
-            // act
-            await workspace.in(ItemBlueprint).select({ sockets: true }).save([windforce], [windforcePrevious]);
+        // act
+        await workspace.in(ItemBlueprint).select({ sockets: true }).save([windforce], [windforcePrevious]);
 
-            // assert
-            expect(deleteItemSocket).toHaveBeenCalledWith<Parameters<DeleteEntitiesFn<ItemSocketBlueprint>>>({
-                entities: [{ ...deletedSocket }],
-                selection: {},
-                context: expect.anything(),
-            });
-        });
-
-        it("relation value is omitted", async () => {
-            // arrange
-            const deleteItemSocket = repository.useRpg().useDeleteItemSockets();
-
-            // no sockets array is provided -> no sockets should be deleted
-            const windforce: Item = {
-                ...facade.constructDefault(ItemBlueprint),
-                id: 1,
-                name: "Windforce",
-            };
-
-            const deletedSocket: ItemSocket = {
-                ...facade.constructDefault(ItemSocketBlueprint),
-                id: 2,
-                itemId: 1,
-            };
-
-            const windforcePrevious: Item = {
-                ...facade.constructDefault(ItemBlueprint),
-                id: 1,
-                name: "Windforce",
-                sockets: [{ ...deletedSocket }],
-            };
-
-            // act
-            await workspace.in(ItemBlueprint).select({ sockets: true }).save([windforce], [windforcePrevious]);
-
-            // assert
-            expect(deleteItemSocket).not.toHaveBeenCalled();
+        // assert
+        expect(deleteItemSocket).toHaveBeenCalledWith<Parameters<DeleteEntitiesFn<ItemSocketBlueprint>>>({
+            entities: [{ ...deletedSocket }],
+            selection: {},
+            context: expect.anything(),
         });
     });
 

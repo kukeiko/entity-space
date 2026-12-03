@@ -60,7 +60,7 @@ describe("mutate many-to-many", () => {
         expect(createSongTag).toHaveBeenCalledTimes(2);
         expect(createSong).toHaveBeenCalledWith<Parameters<CreateEntityFn<SongBlueprint>>>({
             selection: {},
-            entity: { ...song, id: 0, songTags: undefined },
+            entity: { ...song, id: expect.anything(), songTags: undefined },
             context: expect.anything(),
         });
         expect(createSongTag).toHaveBeenCalledWith<Parameters<CreateEntityFn<SongTagBlueprint>>>({
@@ -115,14 +115,14 @@ describe("mutate many-to-many", () => {
         const actual = await workspace.in(SongTagBlueprint).select({ songs: true }).save(songTags);
 
         // assert
-        expect(actual[0]).toEqual(expected);
+        expect(actual).toEqual(expected);
         expect(createSongTag).toHaveBeenCalledAfter(createSong);
         expect(createSong).toHaveBeenCalledTimes(1);
         expect(createSongTag).toHaveBeenCalledTimes(2);
         expect(createSong).toHaveBeenCalledWith<Parameters<CreateEntityFn<SongBlueprint>>>({
             selection: {},
             entity: {
-                id: 0,
+                id: expect.anything(),
                 albumId: 1,
                 artistId: 2,
                 duration: 100,

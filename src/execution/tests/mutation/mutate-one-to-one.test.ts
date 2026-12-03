@@ -50,7 +50,7 @@ describe("mutate one-to-one", () => {
         expect(createProduct).toHaveBeenCalledBefore(createWashingMachine);
         expect(createProduct).toHaveBeenCalledWith<Parameters<CreateEntityFn<ProductBlueprint>>>({
             selection: {},
-            entity: { name: "HydroSpin 2000", price: 699, id: 0 },
+            entity: { name: "HydroSpin 2000", price: 699, id: expect.anything() },
             context: expect.anything(),
         });
         expect(createWashingMachine).toHaveBeenCalledWith<Parameters<CreateEntityFn<WashingMachineBlueprint>>>({
@@ -95,7 +95,7 @@ describe("mutate one-to-one", () => {
         expect(createWashingMachine).toHaveBeenCalledTimes(1);
         expect(createProduct).toHaveBeenCalledWith<Parameters<CreateEntityFn<ProductBlueprint>>>({
             selection: {},
-            entity: { name: "HydroSpin 2000", price: 699, id: 0 },
+            entity: { name: "HydroSpin 2000", price: 699, id: expect.anything() },
             context: expect.anything(),
         });
         expect(createWashingMachine).toHaveBeenCalledWith<Parameters<CreateEntityFn<WashingMachineBlueprint>>>({

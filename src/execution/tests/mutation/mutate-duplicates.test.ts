@@ -16,7 +16,7 @@ describe("mutate duplicates", () => {
         workspace = facade.getWorkspace();
     });
 
-    it("delete() does not delete the same entity twice", async () => {
+    it("delete() does not delete the same root entity twice", async () => {
         // arrange
         const artists: Artist[] = [
             facade.construct(ArtistBlueprint, { id: 1, namespace: "dev" }),
@@ -29,8 +29,8 @@ describe("mutate duplicates", () => {
         const [next, previous] = await workspace.in(ArtistBlueprint).delete(artists);
 
         // assert
-        expect(next).toEqual([]);
-        expect(previous).toEqual([]);
+        expect(next).toEqual(undefined);
+        expect(previous).toEqual(undefined);
         expect(deleteArtist).toHaveBeenCalledTimes(1);
     });
 
@@ -41,8 +41,8 @@ describe("mutate duplicates", () => {
         const songB: Song = facade.construct(SongBlueprint, { artist, namespace: "dev" });
         const songs: Song[] = [{ ...songA }, { ...songB }];
 
-        const dispatchedSongA: Song = { ...songA, artistId: 1, artist: undefined };
-        const dispatchedSongB: Song = { ...songB, artistId: 1, artist: undefined };
+        const dispatchedSongA: Song = { ...songA, id: -2, artistId: 1, artist: undefined };
+        const dispatchedSongB: Song = { ...songB, id: -3, artistId: 1, artist: undefined };
 
         const expected: Song[] = [
             { ...songA, id: 1, artistId: 1 },
@@ -56,11 +56,11 @@ describe("mutate duplicates", () => {
         const actual = await workspace.in(SongBlueprint).select({ artist: true }).save(songs);
 
         // assert
-        expect(actual[0]).toMatchObject([
+        expect(actual).toMatchObject([
             { id: expected[0].id, artistId: expected[0].artistId, artist: { id: 1, name: "foo" } },
             { id: expected[1].id, artistId: expected[1].artistId, artist: { id: 1, name: "foo" } },
         ]);
-        expect(actual[0][0].artist).toBe(actual[0][1].artist);
+        expect(actual[0].artist).toBe(actual[1].artist);
         expect(createSong).toHaveBeenCalledAfter(createArtist);
         expect(createSong).toHaveBeenCalledTimes(2);
         expect(createArtist).toHaveBeenCalledTimes(1);

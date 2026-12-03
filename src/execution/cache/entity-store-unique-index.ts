@@ -24,9 +24,15 @@ export class EntityStoreUniqueIndex {
         return this;
     }
 
-    replace(what: Entity, by: Entity, value: number): this {
+    replace(what: Entity, by: Entity): this {
+        const slot = this.get(what);
+
+        if (slot === undefined) {
+            return this;
+        }
+
         this.delete(what);
-        this.set(by, value);
+        this.set(by, slot);
         return this;
     }
 

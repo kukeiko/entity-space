@@ -5,8 +5,7 @@ import { EntityChange } from "../structures/entity-change";
 
 /**
  * Groups the items of an accepted mutation by the root entity they are dispatched with. Items of an aggregate
- * (e.g. related entities handled by a save mutator) share the group of their root, so they can only be dispatched
- * - or blocked - together.
+ * (e.g. related entities handled by a save mutator) share the group of their root, so they can only be dispatched - or blocked - together.
  */
 export function groupBatchItems(
     mutation: AcceptedEntityMutation,

@@ -77,7 +77,10 @@ describe("EntityChangeset", () => {
             const input = structuredClone(newArtist);
 
             // act
-            const [next, previous] = await workspace.in(ArtistBlueprint).select({ songs: true }).save(newArtist);
+            const [next, previous] = await workspace
+                .in(ArtistBlueprint)
+                .select({ songs: true })
+                .save_deleteMe(newArtist);
 
             // assert
             expect(save.mock.calls[0][0].entities[0]).toMatchObject({
@@ -99,7 +102,7 @@ describe("EntityChangeset", () => {
             const songs = [song("a", { artist: sharedArtist }), song("b", { artist: sharedArtist })];
 
             // act
-            const changeset = workspace.in(SongBlueprint).select({ artist: true }).prepareSave(songs);
+            const changeset = workspace.in(SongBlueprint).select({ artist: true }).prepareSave_deleteMe(songs);
             const items = changeset.getItems();
 
             // assert
@@ -120,7 +123,7 @@ describe("EntityChangeset", () => {
         });
 
         it("should throw if a change is not accepted by any mutator", () => {
-            expect(() => workspace.in(SongBlueprint).prepareSave([song("a")])).toThrow(
+            expect(() => workspace.in(SongBlueprint).prepareSave_deleteMe([song("a")])).toThrow(
                 /not all mutations have been accepted/,
             );
         });
@@ -133,7 +136,7 @@ describe("EntityChangeset", () => {
             const songs = [song("valid", { id: -1 }), song("", { id: -2 })];
 
             // act
-            const changeset = workspace.in(SongBlueprint).prepareSave(songs);
+            const changeset = workspace.in(SongBlueprint).prepareSave_deleteMe(songs);
             const summary = await changeset.execute();
 
             // assert
@@ -162,7 +165,7 @@ describe("EntityChangeset", () => {
             const next = [song("a*", { id: 1 }), song("b*", { id: 2 })];
 
             // act
-            const changeset = workspace.in(SongBlueprint).prepareSave(next, previous);
+            const changeset = workspace.in(SongBlueprint).prepareSave_deleteMe(next, previous);
             const summary = await changeset.execute();
 
             // assert
@@ -180,7 +183,9 @@ describe("EntityChangeset", () => {
             facade.getServices().for(SongBlueprint).addDeleteMutator({ delete: del });
 
             // act
-            const changeset = workspace.in(SongBlueprint).prepareDelete([song("a", { id: 1 }), song("b", { id: 2 })]);
+            const changeset = workspace
+                .in(SongBlueprint)
+                .prepareDelete_deleteMe([song("a", { id: 1 }), song("b", { id: 2 })]);
             const summary = await changeset.execute();
 
             // assert
@@ -199,7 +204,7 @@ describe("EntityChangeset", () => {
             const songs = [song("dependent", { artist: artist("rejected") }), song("independent", { artistId: 7 })];
 
             // act
-            const changeset = workspace.in(SongBlueprint).select({ artist: true }).prepareSave(songs);
+            const changeset = workspace.in(SongBlueprint).select({ artist: true }).prepareSave_deleteMe(songs);
             const summary = await changeset.execute();
 
             // assert
@@ -223,7 +228,7 @@ describe("EntityChangeset", () => {
             const summary = await workspace
                 .in(SongBlueprint)
                 .select({ artist: true })
-                .prepareSave([song("a", { artist: artist("x") }), song("b", { artist: artist("y") })])
+                .prepareSave_deleteMe([song("a", { artist: artist("x") }), song("b", { artist: artist("y") })])
                 .execute();
 
             // assert
@@ -249,7 +254,7 @@ describe("EntityChangeset", () => {
             const changeset = workspace
                 .in(SongBlueprint)
                 .select({ artist: true })
-                .prepareSave([song("a", { artist: artist("Sunnexo") })]);
+                .prepareSave_deleteMe([song("a", { artist: artist("Sunnexo") })]);
 
             const first = await changeset.execute();
             expect(first.status).toEqual("partial");
@@ -275,7 +280,7 @@ describe("EntityChangeset", () => {
         it("should keep the error of a failed change after update() until it runs again", async () => {
             // arrange
             const createSongs = useCreateSongs(song => song.name === "");
-            const changeset = workspace.in(SongBlueprint).prepareSave([song("")]);
+            const changeset = workspace.in(SongBlueprint).prepareSave_deleteMe([song("")]);
             await changeset.execute();
 
             const form = changeset.getNext();
@@ -309,7 +314,7 @@ describe("EntityChangeset", () => {
             // act
             const error = await workspace
                 .in(SongBlueprint)
-                .save(songs)
+                .save_deleteMe(songs)
                 .catch(error => error);
 
             // assert
@@ -344,7 +349,7 @@ describe("EntityChangeset", () => {
             });
 
             // act
-            const changeset = workspace.in(ArtistBlueprint).select({ songs: true }).prepareSave(input);
+            const changeset = workspace.in(ArtistBlueprint).select({ songs: true }).prepareSave_deleteMe(input);
             const summary = await changeset.execute();
 
             // assert
@@ -381,7 +386,7 @@ describe("EntityChangeset", () => {
             facade.getServices().for(SongBlueprint).addCreateMutator({ create });
 
             // act
-            const changeset = workspace.in(SongBlueprint).prepareSave([song("a"), song("b")]);
+            const changeset = workspace.in(SongBlueprint).prepareSave_deleteMe([song("a"), song("b")]);
             await changeset.execute();
 
             // assert
@@ -399,7 +404,7 @@ describe("EntityChangeset", () => {
             // act
             const summary = await workspace
                 .in(SongBlueprint)
-                .prepareSave([song("a"), song("b")])
+                .prepareSave_deleteMe([song("a"), song("b")])
                 .execute();
 
             // assert
@@ -424,7 +429,7 @@ describe("EntityChangeset", () => {
             facade.getServices().for(SongBlueprint).addCreateMutator({ create });
 
             // act
-            const changeset = workspace.in(SongBlueprint).prepareSave([song("same"), song("same")]);
+            const changeset = workspace.in(SongBlueprint).prepareSave_deleteMe([song("same"), song("same")]);
             await changeset.execute();
 
             // assert
@@ -442,7 +447,7 @@ describe("EntityChangeset", () => {
             // act
             const summary = await workspace
                 .in(SongBlueprint)
-                .prepareSave([song("a")])
+                .prepareSave_deleteMe([song("a")])
                 .execute();
 
             // assert
@@ -478,7 +483,7 @@ describe("EntityChangeset", () => {
             const changeset = workspace
                 .in(SongBlueprint)
                 .select({ artist: true, album: true })
-                .prepareSave([song("a", { artist: artist("x"), album })]);
+                .prepareSave_deleteMe([song("a", { artist: artist("x"), album })]);
 
             // act
             const execution = changeset.execute();
@@ -500,7 +505,7 @@ describe("EntityChangeset", () => {
         it("should emit live status updates", async () => {
             // arrange
             useCreateSongs();
-            const changeset = workspace.in(SongBlueprint).prepareSave([song("a")]);
+            const changeset = workspace.in(SongBlueprint).prepareSave_deleteMe([song("a")]);
             const statuses: string[] = [];
             changeset.items$.subscribe(items => statuses.push(items[0].status));
 
@@ -525,7 +530,7 @@ describe("EntityChangeset", () => {
             const changeset = workspace
                 .in(SongBlueprint)
                 .select({ artist: true })
-                .prepareSave([song("a", { artist: artist("x") })]);
+                .prepareSave_deleteMe([song("a", { artist: artist("x") })]);
 
             // act
             const execution = changeset.execute();
@@ -544,7 +549,7 @@ describe("EntityChangeset", () => {
         it("should not allow executing or updating while running", async () => {
             // arrange
             useCreateSongs();
-            const changeset = workspace.in(SongBlueprint).prepareSave([song("a")]);
+            const changeset = workspace.in(SongBlueprint).prepareSave_deleteMe([song("a")]);
 
             // act
             const execution = changeset.execute();

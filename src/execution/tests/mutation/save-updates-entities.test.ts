@@ -65,7 +65,7 @@ describe("save() updates one entity", () => {
                     attributes: [],
                     createdAt,
                     name: "Windforce",
-                    sockets: [],
+                    // sockets: [],
                     updatedAt,
                 },
             };
@@ -130,7 +130,7 @@ describe("save() updates one entity", () => {
                     updatedAt: null,
                 },
                 dispatched: {
-                    itemType: { id: 0, assignId: 7, name: "Hydra Bow" },
+                    itemType: { id: -2, assignId: 7, name: "Hydra Bow" },
                     item: {
                         id: 1,
                         typeId: 7,
@@ -149,7 +149,6 @@ describe("save() updates one entity", () => {
                     attributes: [],
                     createdAt,
                     name: "Windforce",
-                    sockets: [],
                     updatedAt,
                 },
             };
@@ -247,7 +246,6 @@ describe("save() updates one entity", () => {
                     attributes: [],
                     createdAt,
                     name: "Windforce",
-                    sockets: [],
                     updatedAt,
                 },
             };
@@ -338,8 +336,8 @@ describe("save() updates one entity", () => {
                         updatedAt: null,
                     },
                     itemSockets: [
-                        { id: 0, createdAt: "", updatedAt: null, assignId: 10, itemId: 1, socketedItemId: 100 },
-                        { id: 0, createdAt: "", updatedAt: null, assignId: 20, itemId: 1, socketedItemId: 200 },
+                        { id: -2, createdAt: "", updatedAt: null, assignId: 10, itemId: 1, socketedItemId: 100 },
+                        { id: -3, createdAt: "", updatedAt: null, assignId: 20, itemId: 1, socketedItemId: 200 },
                     ],
                 },
                 output: {
@@ -471,7 +469,7 @@ describe("save() updates one entity", () => {
             // act
             const saved = await workspace.in(ItemBlueprint).select({ sockets: true }).save(windforce.input);
 
-            // assert
+            // assert-
             expect(saveItems).toHaveBeenCalledBefore(saveItemSockets);
             expect(saveItems).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
@@ -605,6 +603,7 @@ describe("save() updates one entity", () => {
             const saved = await workspace
                 .in(ItemBlueprint)
                 .select({ sockets: true })
+                // [todo] ❌ this test worked even though I did not finish deletion logic yet
                 .save(windforce.input, windforce.previous);
 
             // assert

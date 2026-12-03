@@ -23,11 +23,7 @@ describe("save() can cache entities", () => {
         // act
         const [next] = await workspace.in(ArtistBlueprint).cache(true).save(sunnexo);
 
-        await workspace
-            .from(ArtistBlueprint)
-            .where({ id: next.id, namespace: next.namespace })
-            .cache(true)
-            .getOne();
+        await workspace.from(ArtistBlueprint).where({ id: next.id, namespace: next.namespace }).cache(true).getOne();
 
         // assert
         expect(loadArtistByIdAndNamespace).not.toHaveBeenCalled();
@@ -42,16 +38,13 @@ describe("save() can cache entities", () => {
         // act
         const [next] = await workspace.in(ArtistBlueprint).cache(true).save(sunnexo);
 
-        await workspace
-            .from(ArtistBlueprint)
-            .where({ id: next.id, namespace: next.namespace })
-            .cache(true)
-            .getOne();
+        await workspace.from(ArtistBlueprint).where({ id: next.id, namespace: next.namespace }).cache(true).getOne();
 
         // assert
         expect(loadArtistByIdAndNamespace).not.toHaveBeenCalled();
     });
 
+    // [todo] ❌ either rename test file or move to new "delete-caches.test.ts"
     it("when deleting 1x entity", async () => {
         // arrange
         const sunnexo = workspace.from(ArtistBlueprint).construct({ name: "Sunnexo", id: 2, namespace: "dev" });

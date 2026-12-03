@@ -27,20 +27,16 @@ describe("save()", () => {
 
     it("should work (complex)", async () => {
         // arrange
-        const plusToAllSkills: ItemAttributeType = {
-            id: 0,
+        const plusToAllSkills = facade.construct(ItemAttributeTypeBlueprint, {
             assignId: 1,
             name: "+X to all Skills",
-            createdAt: "",
-            updatedAt: null,
-        };
-        const increasedAttackSpeed: ItemAttributeType = {
-            id: 0,
+        });
+
+        const increasedAttackSpeed = facade.construct(ItemAttributeTypeBlueprint, {
             assignId: 2,
             name: "Increased Attack Speed",
-            createdAt: "",
-            updatedAt: null,
-        };
+        });
+
         const enhancedDamage: ItemAttributeType = {
             id: 0,
             assignId: 5,
@@ -162,7 +158,15 @@ describe("save()", () => {
             ],
             sockets: [
                 // this socket will be deleted
-                { id: 21, assignId: 21, itemId: 2, socketedItemId: 300, createdAt, updatedAt },
+                {
+                    id: 21,
+                    assignId: 21,
+                    itemId: 2,
+                    socketedItemId: 300,
+                    createdAt,
+                    updatedAt,
+                    socketedItem: facade.construct(ItemBlueprint, { id: 300, name: "foobar" }),
+                },
             ],
             createdAt,
             updatedAt,
@@ -197,6 +201,7 @@ describe("save()", () => {
         await workspace
             .in(ItemBlueprint)
             .select({ sockets: { socketedItem: { attributes: { type: true } } }, attributes: { type: true } })
+            // [todo] ❓ change to "sync"
             .save(items, previous);
 
         // assert
@@ -207,7 +212,7 @@ describe("save()", () => {
                 entities: [
                     {
                         createdAt: "",
-                        id: 0,
+                        id: expect.anything(),
                         updatedAt: null,
                         assignId: 1,
                         typeId: 7,
@@ -225,7 +230,7 @@ describe("save()", () => {
                 entities: [
                     {
                         createdAt: "",
-                        id: 0,
+                        id: expect.anything(),
                         updatedAt: null,
                         assignId: 10,
                         typeId: 13,
@@ -268,7 +273,7 @@ describe("save()", () => {
                         itemId: 1,
                         socketedItemId: 10,
                         createdAt: "",
-                        id: 0,
+                        id: expect.anything(),
                         updatedAt: null,
                     },
                 ],
@@ -310,14 +315,14 @@ describe("save()", () => {
                         assignId: 2,
                         name: "Increased Attack Speed",
                         createdAt: "",
-                        id: 0,
+                        id: expect.anything(),
                         updatedAt: null,
                     },
                     {
                         assignId: 1,
                         name: "+X to all Skills",
                         createdAt: "",
-                        id: 0,
+                        id: expect.anything(),
                         updatedAt: null,
                     },
                 ],
@@ -332,7 +337,7 @@ describe("save()", () => {
                         assignId: 5,
                         name: "Enhanced Damage",
                         createdAt: "",
-                        id: 0,
+                        id: expect.anything(),
                         updatedAt: null,
                     },
                 ],

@@ -48,7 +48,7 @@ describe("sync()", () => {
         const nextAlbums: Album[] = [{ ...keptAlbum, songs: [{ ...movedSong }] }];
 
         // act
-        await workspace.in(AlbumBlueprint).select({ songs: true }).sync(nextAlbums, previousAlbums);
+        await workspace.in(AlbumBlueprint).select({ songs: true }).sync_deleteMe(nextAlbums, previousAlbums);
 
         // assert
         expect(deleteAlbum).toHaveBeenCalledTimes(1);

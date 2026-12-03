@@ -1,8 +1,10 @@
 import { readPath, writePath } from "@entity-space/utils";
 import { EntityRelationSelection } from "../selection/entity-selection";
 import { Entity } from "./entity";
+import { isValidIdValue } from "./entity-has-id.fn";
 import { EntitySchema } from "./schema/entity-schema";
 
+// [todo] ❌ make safe for recursive schemas
 export function assignTemporaryIds(
     schema: EntitySchema,
     entities: readonly Entity[],
@@ -16,7 +18,8 @@ export function assignTemporaryIds(
         const property = schema.getPrimitive(lastIdPath);
 
         for (const entity of entities) {
-            if (readPath(lastIdPath, entity) == null) {
+            // if (!entityHasId(schema, entity)) {
+            if (!isValidIdValue(readPath(lastIdPath, entity))) {
                 nextId--;
                 writePath(lastIdPath, entity, property.isString() ? nextId.toString() : nextId);
             }
@@ -32,7 +35,9 @@ export function assignTemporaryIds(
             nextId = assignTemporaryIds(relatedSchema, related, selected, nextId);
         }
 
-        relation.writeJoins(entities);
+        if (relation.isJoined()) {
+            relation.writeJoins(entities);
+        }
     }
 
     return nextId;

@@ -34,7 +34,7 @@ export class RpgRepository extends InMemoryRepository<RpgEntities> {
             const items = structuredClone(entities) as Item[];
 
             for (const item of items) {
-                if (!item.id) {
+                if (!item.id || item.id <= 0) {
                     item.id = item.assignId!;
                     item.createdAt = createdAt;
                     item.updatedAt = null;
@@ -46,7 +46,7 @@ export class RpgRepository extends InMemoryRepository<RpgEntities> {
                     for (const itemSocket of item.sockets) {
                         itemSocket.itemId = item.id;
 
-                        if (!itemSocket.id) {
+                        if (!itemSocket.id || itemSocket.id <= 0) {
                             itemSocket.id = itemSocket.assignId;
                             itemSocket.createdAt = createdAt;
                             itemSocket.updatedAt = null;
@@ -130,7 +130,7 @@ export class RpgRepository extends InMemoryRepository<RpgEntities> {
             const items = structuredClone(entities) as ItemType[];
 
             for (const item of items) {
-                if (!item.id) {
+                if (!item.id || item.id <= 0) {
                     item.id = item.assignId;
                 }
             }
@@ -170,12 +170,24 @@ export class RpgRepository extends InMemoryRepository<RpgEntities> {
         return updateItemTypes;
     }
 
+    useDeleteItemTypes() {
+        const deleteItemTypes = vi.fn(
+            ({ entities, selection }: { entities: ItemType[]; selection: PackedEntitySelection<ItemType> }) => {},
+        );
+
+        this.#services.for(ItemTypeBlueprint).addDeleteMutator({
+            delete: deleteItemTypes,
+        });
+
+        return deleteItemTypes;
+    }
+
     useSaveItemSockets(createdAt: string, updatedAt: string) {
         const saveItemSockets = vi.fn(({ entities }: Parameters<SaveEntitiesFn<ItemSocketBlueprint, {}>>[0]) => {
             const itemSockets = structuredClone(entities) as ItemSocket[];
 
             for (const itemSocket of itemSockets) {
-                if (!itemSocket.id) {
+                if (!itemSocket.id || itemSocket.id <= 0) {
                     itemSocket.id = itemSocket.assignId;
                     itemSocket.createdAt = createdAt;
                     itemSocket.updatedAt = null;

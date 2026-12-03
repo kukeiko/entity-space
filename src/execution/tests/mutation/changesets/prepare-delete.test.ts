@@ -49,7 +49,7 @@ describe("prepareDelete()", () => {
                 const songs = [song("A", { id: 1 }), song("B", { id: 2 })];
 
                 // act
-                const changeset = workspace.in(SongBlueprint).prepareDelete(songs);
+                const changeset = workspace.in(SongBlueprint).prepareDelete_deleteMe(songs);
 
                 // assert
                 expect(changeset.getItems().map(item => [item.type, item.entity.name, item.previous?.id])).toEqual([
@@ -66,7 +66,7 @@ describe("prepareDelete()", () => {
                 const songsBefore = structuredClone(songs);
 
                 // act
-                const changeset = workspace.in(SongBlueprint).prepareDelete(songs);
+                const changeset = workspace.in(SongBlueprint).prepareDelete_deleteMe(songs);
                 const summary = await changeset.execute();
 
                 // assert
@@ -83,7 +83,7 @@ describe("prepareDelete()", () => {
                 backend.rejectName("B");
                 const changeset = workspace
                     .in(SongBlueprint)
-                    .prepareDelete([song("A", { id: 1 }), song("B", { id: 2 }), song("C", { id: 3 })]);
+                    .prepareDelete_deleteMe([song("A", { id: 1 }), song("B", { id: 2 }), song("C", { id: 3 })]);
 
                 // act
                 const first = await changeset.execute();
@@ -112,7 +112,7 @@ describe("prepareDelete()", () => {
             // act
             const summary = await workspace
                 .in(SongBlueprint)
-                .prepareDelete(song("A", { id: 1 }))
+                .prepareDelete_deleteMe(song("A", { id: 1 }))
                 .execute();
 
             // assert
@@ -126,7 +126,9 @@ describe("prepareDelete()", () => {
             del.mockRejectedValueOnce(new Error("service unavailable"));
 
             // act
-            const changeset = workspace.in(SongBlueprint).prepareDelete([song("A", { id: 1 }), song("B", { id: 2 })]);
+            const changeset = workspace
+                .in(SongBlueprint)
+                .prepareDelete_deleteMe([song("A", { id: 1 }), song("B", { id: 2 })]);
             const summary = await changeset.execute();
 
             // assert
@@ -147,7 +149,7 @@ describe("prepareDelete()", () => {
             useMutators();
 
             // act & assert
-            expect(() => workspace.in(SongBlueprint).prepareDelete([song("A", { id: 1 })])).toThrow(
+            expect(() => workspace.in(SongBlueprint).prepareDelete_deleteMe([song("A", { id: 1 })])).toThrow(
                 /not all mutations have been accepted/,
             );
         });
@@ -160,7 +162,7 @@ describe("prepareDelete()", () => {
             // act
             const error = await workspace
                 .in(SongBlueprint)
-                .delete([song("A", { id: 1 }), song("B", { id: 2 })])
+                .delete_deleteMe([song("A", { id: 1 }), song("B", { id: 2 })])
                 .catch(error => error);
             backend.clearRejections();
             const retried = await (error as EntityMutationError).changeset.execute();
@@ -191,7 +193,7 @@ describe("prepareDelete()", () => {
                 const artists = backend.useArtists(EntityMutatorType.Delete, artistOptions);
 
                 // act
-                const changeset = workspace.in(ArtistBlueprint).select(select).prepareDelete(input());
+                const changeset = workspace.in(ArtistBlueprint).select(select).prepareDelete_deleteMe(input());
                 const summary = await changeset.execute();
 
                 // assert
@@ -214,7 +216,7 @@ describe("prepareDelete()", () => {
                 backend.rejectName("B");
 
                 // act
-                const changeset = workspace.in(ArtistBlueprint).select(select).prepareDelete(input());
+                const changeset = workspace.in(ArtistBlueprint).select(select).prepareDelete_deleteMe(input());
                 const summary = await changeset.execute();
 
                 // assert
@@ -239,7 +241,7 @@ describe("prepareDelete()", () => {
                 const songs = backend.useSongs(EntityMutatorType.Delete, songOptions);
                 const artists = backend.useArtists(EntityMutatorType.Delete, artistOptions);
                 backend.rejectName("B");
-                const changeset = workspace.in(ArtistBlueprint).select(select).prepareDelete(input());
+                const changeset = workspace.in(ArtistBlueprint).select(select).prepareDelete_deleteMe(input());
                 await changeset.execute();
                 backend.clearRejections();
                 songs.mockClear();
@@ -265,7 +267,7 @@ describe("prepareDelete()", () => {
                 const artists = backend.useArtists(EntityMutatorType.Delete, options);
 
                 // act
-                const changeset = workspace.in(ArtistBlueprint).select(select).prepareDelete(input());
+                const changeset = workspace.in(ArtistBlueprint).select(select).prepareDelete_deleteMe(input());
                 const summary = await changeset.execute();
 
                 // assert
@@ -287,7 +289,7 @@ describe("prepareDelete()", () => {
                 backend.rejectName("B");
 
                 // act
-                const changeset = workspace.in(ArtistBlueprint).select(select).prepareDelete(input());
+                const changeset = workspace.in(ArtistBlueprint).select(select).prepareDelete_deleteMe(input());
                 const summary = await changeset.execute();
 
                 // assert
@@ -303,7 +305,7 @@ describe("prepareDelete()", () => {
             const artists = backend.useArtists(EntityMutatorType.Delete);
 
             // act
-            await workspace.in(ArtistBlueprint).select(select).prepareDelete(input()).execute();
+            await workspace.in(ArtistBlueprint).select(select).prepareDelete_deleteMe(input()).execute();
 
             // assert
             expect(aggregate).toHaveBeenCalledTimes(1);
@@ -316,7 +318,7 @@ describe("prepareDelete()", () => {
             backend.useArtists(EntityMutatorType.Delete);
 
             // act & assert
-            expect(() => workspace.in(ArtistBlueprint).select(select).prepareDelete(input())).toThrow(
+            expect(() => workspace.in(ArtistBlueprint).select(select).prepareDelete_deleteMe(input())).toThrow(
                 /not all mutations have been accepted/,
             );
         });
@@ -327,7 +329,7 @@ describe("prepareDelete()", () => {
             const artists = backend.useArtists(EntityMutatorType.Delete);
 
             // act
-            await workspace.in(ArtistBlueprint).prepareDelete(input()).execute();
+            await workspace.in(ArtistBlueprint).prepareDelete_deleteMe(input()).execute();
 
             // assert
             expect(songs).not.toHaveBeenCalled();
@@ -343,7 +345,7 @@ describe("prepareDelete()", () => {
             const summary = await workspace
                 .in(ArtistBlueprint)
                 .select(select)
-                .prepareDelete([artist("Sunnexo", { id: 7 })])
+                .prepareDelete_deleteMe([artist("Sunnexo", { id: 7 })])
                 .execute();
 
             // assert
@@ -364,7 +366,7 @@ describe("prepareDelete()", () => {
             const summary = await workspace
                 .in(SongBlueprint)
                 .select({ artist: true, album: true })
-                .prepareDelete([
+                .prepareDelete_deleteMe([
                     song("A", {
                         id: 1,
                         artistId: 7,
@@ -390,7 +392,7 @@ describe("prepareDelete()", () => {
             const summary = await workspace
                 .in(SongBlueprint)
                 .select({ artist: true })
-                .prepareDelete([song("A", { id: 1, artistId: 7, artist: artist("Sunnexo", { id: 7 }) })])
+                .prepareDelete_deleteMe([song("A", { id: 1, artistId: 7, artist: artist("Sunnexo", { id: 7 }) })])
                 .execute();
 
             // assert
@@ -409,7 +411,7 @@ describe("prepareDelete()", () => {
             const changeset = workspace
                 .in(AlbumBlueprint)
                 .select({ songs: { tags: true } })
-                .prepareDelete([
+                .prepareDelete_deleteMe([
                     album("Album", {
                         id: 9,
                         songs: [

@@ -51,7 +51,7 @@ describe("prepareSave()", () => {
                 const mutator = backend.useSongs(type, options);
 
                 // act
-                const changeset = workspace.in(SongBlueprint).prepareSave([song("A"), song("B")]);
+                const changeset = workspace.in(SongBlueprint).prepareSave_deleteMe([song("A"), song("B")]);
 
                 // assert
                 expect(changeset.getItems().map(item => [item.type, item.entity.name, item.status])).toEqual([
@@ -68,7 +68,7 @@ describe("prepareSave()", () => {
                 const songsBefore = structuredClone(songs);
 
                 // act
-                const changeset = workspace.in(SongBlueprint).prepareSave(songs);
+                const changeset = workspace.in(SongBlueprint).prepareSave_deleteMe(songs);
                 const summary = await changeset.execute();
 
                 // assert
@@ -93,7 +93,7 @@ describe("prepareSave()", () => {
                 backend.rejectName("");
                 const changeset = workspace
                     .in(SongBlueprint)
-                    .prepareSave([song("A", { id: -301 }), song("", { id: -302 })]);
+                    .prepareSave_deleteMe([song("A", { id: -301 }), song("", { id: -302 })]);
 
                 // act
                 const first = await changeset.execute();
@@ -128,7 +128,7 @@ describe("prepareSave()", () => {
             backend.useSongs(EntityMutatorType.Create);
 
             // act
-            const changeset = workspace.in(SongBlueprint).prepareSave(song("A"));
+            const changeset = workspace.in(SongBlueprint).prepareSave_deleteMe(song("A"));
             await changeset.execute();
 
             // assert
@@ -148,7 +148,7 @@ describe("prepareSave()", () => {
                 const next = [song("A", { id: 1 }), song("B (Remastered)", { id: 2 })];
 
                 // act
-                const changeset = workspace.in(SongBlueprint).prepareSave(next, previous);
+                const changeset = workspace.in(SongBlueprint).prepareSave_deleteMe(next, previous);
                 const summary = await changeset.execute();
 
                 // assert
@@ -166,7 +166,7 @@ describe("prepareSave()", () => {
                 const next = [song("A", { id: 1 }), song("B", { id: 2 })];
 
                 // act
-                const summary = await workspace.in(SongBlueprint).prepareSave(next).execute();
+                const summary = await workspace.in(SongBlueprint).prepareSave_deleteMe(next).execute();
 
                 // assert
                 expect(summary.items.map(item => item.type)).toEqual(["update", "update"]);
@@ -181,7 +181,7 @@ describe("prepareSave()", () => {
                 const next = [song("A*", { id: 1 }), song("", { id: 2 })];
 
                 // act
-                const changeset = workspace.in(SongBlueprint).prepareSave(next, previous);
+                const changeset = workspace.in(SongBlueprint).prepareSave_deleteMe(next, previous);
                 const summary = await changeset.execute();
 
                 // assert
@@ -197,7 +197,7 @@ describe("prepareSave()", () => {
             const songs = [song("A", { id: 1 })];
 
             // act
-            const changeset = workspace.in(SongBlueprint).prepareSave(songs, structuredClone(songs));
+            const changeset = workspace.in(SongBlueprint).prepareSave_deleteMe(songs, structuredClone(songs));
             const summary = await changeset.execute();
 
             // assert
@@ -214,7 +214,7 @@ describe("prepareSave()", () => {
             const next = [song("A*", { id: 1 }), song("B")];
 
             // act
-            const summary = await workspace.in(SongBlueprint).prepareSave(next, previous).execute();
+            const summary = await workspace.in(SongBlueprint).prepareSave_deleteMe(next, previous).execute();
 
             // assert
             expect(summary.status).toEqual("succeeded");
@@ -229,7 +229,7 @@ describe("prepareSave()", () => {
             const next = [song("A*", { id: 1 }), song("B")];
 
             // act
-            const changeset = workspace.in(SongBlueprint).prepareSave(next, previous);
+            const changeset = workspace.in(SongBlueprint).prepareSave_deleteMe(next, previous);
             await changeset.execute();
 
             // assert
@@ -245,7 +245,7 @@ describe("prepareSave()", () => {
             // act
             await workspace
                 .in(SongBlueprint)
-                .prepareSave([song("A")])
+                .prepareSave_deleteMe([song("A")])
                 .execute();
 
             // assert
@@ -258,7 +258,7 @@ describe("prepareSave()", () => {
             const update = backend.useSongs(EntityMutatorType.Update);
 
             // act & assert
-            expect(() => workspace.in(SongBlueprint).prepareSave([song("A")])).toThrow(
+            expect(() => workspace.in(SongBlueprint).prepareSave_deleteMe([song("A")])).toThrow(
                 /not all mutations have been accepted/,
             );
             expect(update).not.toHaveBeenCalled();
@@ -270,12 +270,12 @@ describe("prepareSave()", () => {
 
             // act & assert
             expect(() =>
-                workspace.in(SongBlueprint).prepareSave([song("A*", { id: 1 })], [song("A", { id: 1 })]),
+                workspace.in(SongBlueprint).prepareSave_deleteMe([song("A*", { id: 1 })], [song("A", { id: 1 })]),
             ).toThrow(/not all mutations have been accepted/);
         });
 
         it("should throw if no mutator exists at all", () => {
-            expect(() => workspace.in(SongBlueprint).prepareSave([song("A")])).toThrow(
+            expect(() => workspace.in(SongBlueprint).prepareSave_deleteMe([song("A")])).toThrow(
                 /not all mutations have been accepted/,
             );
         });
@@ -327,7 +327,7 @@ describe("prepareSave()", () => {
                 const changeset = workspace
                     .in(SongBlueprint)
                     .select(select)
-                    .prepareSave([song("A", { artist: artist("Sunnexo") })]);
+                    .prepareSave_deleteMe([song("A", { artist: artist("Sunnexo") })]);
                 const summary = await changeset.execute();
 
                 // assert
@@ -353,7 +353,7 @@ describe("prepareSave()", () => {
                 const changeset = workspace
                     .in(SongBlueprint)
                     .select(select)
-                    .prepareSave([song("A", { artist: artist("") })]);
+                    .prepareSave_deleteMe([song("A", { artist: artist("") })]);
 
                 // act
                 const first = await changeset.execute();
@@ -382,7 +382,7 @@ describe("prepareSave()", () => {
                 const changeset = workspace
                     .in(SongBlueprint)
                     .select(select)
-                    .prepareSave([song("", { artist: artist("Sunnexo") })]);
+                    .prepareSave_deleteMe([song("", { artist: artist("Sunnexo") })]);
 
                 // act
                 const first = await changeset.execute();
@@ -414,7 +414,7 @@ describe("prepareSave()", () => {
                 const changeset = workspace
                     .in(SongBlueprint)
                     .select(select)
-                    .prepareSave([song("A", { artist: artist("Sunnexo") })]);
+                    .prepareSave_deleteMe([song("A", { artist: artist("Sunnexo") })]);
                 const summary = await changeset.execute();
 
                 // assert
@@ -442,7 +442,7 @@ describe("prepareSave()", () => {
                 const summary = await workspace
                     .in(SongBlueprint)
                     .select(select)
-                    .prepareSave([song("A", { artist: artist("") })])
+                    .prepareSave_deleteMe([song("A", { artist: artist("") })])
                     .execute();
 
                 // assert
@@ -463,7 +463,7 @@ describe("prepareSave()", () => {
                 workspace
                     .in(SongBlueprint)
                     .select(select)
-                    .prepareSave([song("A", { artist: artist("Sunnexo") })]),
+                    .prepareSave_deleteMe([song("A", { artist: artist("Sunnexo") })]),
             ).toThrow(/not all mutations have been accepted/);
         });
 
@@ -477,7 +477,7 @@ describe("prepareSave()", () => {
             const changeset = workspace
                 .in(SongBlueprint)
                 .select(select)
-                .prepareSave([song("A", { artist: sunnexo }), song("B", { artist: sunnexo })]);
+                .prepareSave_deleteMe([song("A", { artist: sunnexo }), song("B", { artist: sunnexo })]);
             await changeset.execute();
 
             // assert
@@ -498,7 +498,7 @@ describe("prepareSave()", () => {
             const next = [song("A", { id: 1, artistId: 7, artist: artist("Sunnexo*", { id: 7 }) })];
 
             // act
-            const changeset = workspace.in(SongBlueprint).select(select).prepareSave(next, previous);
+            const changeset = workspace.in(SongBlueprint).select(select).prepareSave_deleteMe(next, previous);
             const summary = await changeset.execute();
 
             // assert
@@ -517,7 +517,7 @@ describe("prepareSave()", () => {
             const next = [...structuredClone(previous), song("B", { artist: structuredClone(sunnexo) })];
 
             // act
-            const changeset = workspace.in(SongBlueprint).select(select).prepareSave(next, previous);
+            const changeset = workspace.in(SongBlueprint).select(select).prepareSave_deleteMe(next, previous);
             await changeset.execute();
 
             // assert
@@ -531,7 +531,9 @@ describe("prepareSave()", () => {
             const songs = backend.useSongs(EntityMutatorType.Create);
 
             // act
-            const changeset = workspace.in(SongBlueprint).prepareSave([song("A", { artist: artist("Sunnexo") })]);
+            const changeset = workspace
+                .in(SongBlueprint)
+                .prepareSave_deleteMe([song("A", { artist: artist("Sunnexo") })]);
             const summary = await changeset.execute();
 
             // assert
@@ -551,7 +553,7 @@ describe("prepareSave()", () => {
             const changeset = workspace
                 .in(SongBlueprint)
                 .select(select)
-                .prepareSave([song("A", { artist: artist("") }), song("B", { artistId: 7 })]);
+                .prepareSave_deleteMe([song("A", { artist: artist("") }), song("B", { artistId: 7 })]);
             const summary = await changeset.execute();
 
             // assert
@@ -605,7 +607,7 @@ describe("prepareSave()", () => {
                 const changeset = workspace
                     .in(ArtistBlueprint)
                     .select(select)
-                    .prepareSave(artist("Sunnexo", { songs: [song("A"), song("B")] }));
+                    .prepareSave_deleteMe(artist("Sunnexo", { songs: [song("A"), song("B")] }));
                 const summary = await changeset.execute();
 
                 // assert
@@ -641,7 +643,7 @@ describe("prepareSave()", () => {
                 const changeset = workspace
                     .in(ArtistBlueprint)
                     .select(select)
-                    .prepareSave(artist("", { songs: [song("A"), song("B")] }));
+                    .prepareSave_deleteMe(artist("", { songs: [song("A"), song("B")] }));
                 const summary = await changeset.execute();
 
                 // assert
@@ -658,7 +660,7 @@ describe("prepareSave()", () => {
                 const changeset = workspace
                     .in(ArtistBlueprint)
                     .select(select)
-                    .prepareSave(artist("Sunnexo", { songs: [song("A"), song("")] }));
+                    .prepareSave_deleteMe(artist("Sunnexo", { songs: [song("A"), song("")] }));
 
                 // act
                 const first = await changeset.execute();
@@ -708,7 +710,7 @@ describe("prepareSave()", () => {
                 const changeset = workspace
                     .in(ArtistBlueprint)
                     .select(select)
-                    .prepareSave(artist("Sunnexo", { songs: [song("A"), song("B")] }));
+                    .prepareSave_deleteMe(artist("Sunnexo", { songs: [song("A"), song("B")] }));
                 const summary = await changeset.execute();
 
                 // assert
@@ -733,7 +735,7 @@ describe("prepareSave()", () => {
                 const changeset = workspace
                     .in(ArtistBlueprint)
                     .select(select)
-                    .prepareSave(artist("Sunnexo", { songs: [song("A"), song("")] }));
+                    .prepareSave_deleteMe(artist("Sunnexo", { songs: [song("A"), song("")] }));
                 const summary = await changeset.execute();
 
                 // assert
@@ -770,7 +772,7 @@ describe("prepareSave()", () => {
             next[1].songs = [next[1].songs![0]];
 
             // act
-            const changeset = workspace.in(ArtistBlueprint).select(select).prepareSave(next, previous);
+            const changeset = workspace.in(ArtistBlueprint).select(select).prepareSave_deleteMe(next, previous);
             const summary = await changeset.execute();
 
             // assert
@@ -791,7 +793,7 @@ describe("prepareSave()", () => {
                 workspace
                     .in(ArtistBlueprint)
                     .select(select)
-                    .prepareSave(artist("Sunnexo", { songs: [song("A")] })),
+                    .prepareSave_deleteMe(artist("Sunnexo", { songs: [song("A")] })),
             ).toThrow(/not all mutations have been accepted/);
         });
 
@@ -827,7 +829,7 @@ describe("prepareSave()", () => {
                 const del = backend.useSongs(EntityMutatorType.Delete);
 
                 // act
-                const changeset = workspace.in(ArtistBlueprint).select(select).prepareSave(next, previous);
+                const changeset = workspace.in(ArtistBlueprint).select(select).prepareSave_deleteMe(next, previous);
                 const summary = await changeset.execute();
 
                 // assert
@@ -859,7 +861,7 @@ describe("prepareSave()", () => {
                 const del = backend.useSongs(EntityMutatorType.Delete);
 
                 // act
-                await workspace.in(ArtistBlueprint).select(select).prepareSave(next, previous).execute();
+                await workspace.in(ArtistBlueprint).select(select).prepareSave_deleteMe(next, previous).execute();
 
                 // assert
                 expect(dispatchedNames(save)).toEqual([["changed*", "added"]]);
@@ -871,7 +873,7 @@ describe("prepareSave()", () => {
                 backend.useSongs(EntityMutatorType.Save);
 
                 // act & assert
-                expect(() => workspace.in(ArtistBlueprint).select(select).prepareSave(next, previous)).toThrow(
+                expect(() => workspace.in(ArtistBlueprint).select(select).prepareSave_deleteMe(next, previous)).toThrow(
                     /not all mutations have been accepted/,
                 );
             });
@@ -881,7 +883,7 @@ describe("prepareSave()", () => {
                 backend.useArtists(EntityMutatorType.Save, { select });
 
                 // act & assert
-                expect(() => workspace.in(ArtistBlueprint).select(select).prepareSave(next, previous)).toThrow(
+                expect(() => workspace.in(ArtistBlueprint).select(select).prepareSave_deleteMe(next, previous)).toThrow(
                     /not all mutations have been accepted/,
                 );
             });
@@ -892,7 +894,7 @@ describe("prepareSave()", () => {
                 next.name = "Sunnexo*";
 
                 // act
-                const changeset = workspace.in(ArtistBlueprint).select(select).prepareSave(next, previous);
+                const changeset = workspace.in(ArtistBlueprint).select(select).prepareSave_deleteMe(next, previous);
                 const summary = await changeset.execute();
 
                 // assert
@@ -917,7 +919,7 @@ describe("prepareSave()", () => {
                 backend.rejectName("removed", [EntityMutatorType.Delete]);
 
                 // act
-                const changeset = workspace.in(ArtistBlueprint).select(select).prepareSave(next, previous);
+                const changeset = workspace.in(ArtistBlueprint).select(select).prepareSave_deleteMe(next, previous);
                 const summary = await changeset.execute();
 
                 // assert
@@ -938,7 +940,7 @@ describe("prepareSave()", () => {
                 const summary = await workspace
                     .in(ArtistBlueprint)
                     .select(select)
-                    .prepareSave({ ...withoutSongs, name: "Sunnexo*" }, previous)
+                    .prepareSave_deleteMe({ ...withoutSongs, name: "Sunnexo*" }, previous)
                     .execute();
 
                 // assert
@@ -955,7 +957,7 @@ describe("prepareSave()", () => {
                 const changeset = workspace
                     .in(ArtistBlueprint)
                     .select(select)
-                    .prepareSave({ ...next, songs: [] }, previous);
+                    .prepareSave_deleteMe({ ...next, songs: [] }, previous);
                 await changeset.execute();
 
                 // assert
@@ -969,7 +971,7 @@ describe("prepareSave()", () => {
                 next.name = "Sunnexo*";
 
                 // act
-                const summary = await workspace.in(ArtistBlueprint).prepareSave(next, previous).execute();
+                const summary = await workspace.in(ArtistBlueprint).prepareSave_deleteMe(next, previous).execute();
 
                 // assert
                 expect(summary.items.map(item => [item.schema.getName(), item.type])).toEqual([["artists", "update"]]);
@@ -993,7 +995,7 @@ describe("prepareSave()", () => {
             const albums = backend.useAlbums(EntityMutatorType.Create);
 
             // act
-            const changeset = workspace.in(ArtistBlueprint).select(select).prepareSave(input());
+            const changeset = workspace.in(ArtistBlueprint).select(select).prepareSave_deleteMe(input());
             const summary = await changeset.execute();
 
             // assert
@@ -1022,7 +1024,7 @@ describe("prepareSave()", () => {
             const artists = backend.useArtists(EntityMutatorType.Save, { select });
 
             // act
-            const changeset = workspace.in(ArtistBlueprint).select(select).prepareSave(input());
+            const changeset = workspace.in(ArtistBlueprint).select(select).prepareSave_deleteMe(input());
             const summary = await changeset.execute();
 
             // assert
@@ -1040,7 +1042,7 @@ describe("prepareSave()", () => {
             const albums = backend.useAlbums(EntityMutatorType.Create);
 
             // act
-            const changeset = workspace.in(ArtistBlueprint).select(select).prepareSave(input());
+            const changeset = workspace.in(ArtistBlueprint).select(select).prepareSave_deleteMe(input());
             const summary = await changeset.execute();
 
             // assert
@@ -1065,7 +1067,7 @@ describe("prepareSave()", () => {
             backend.rejectName("Album");
 
             // act
-            const changeset = workspace.in(ArtistBlueprint).select(select).prepareSave(input());
+            const changeset = workspace.in(ArtistBlueprint).select(select).prepareSave_deleteMe(input());
             const summary = await changeset.execute();
 
             // assert
@@ -1089,7 +1091,7 @@ describe("prepareSave()", () => {
             const albums = backend.useAlbums(EntityMutatorType.Create);
 
             // act
-            await workspace.in(ArtistBlueprint).select({ songs: true }).prepareSave(input()).execute();
+            await workspace.in(ArtistBlueprint).select({ songs: true }).prepareSave_deleteMe(input()).execute();
 
             // assert
             expect(albums).not.toHaveBeenCalled();
@@ -1113,7 +1115,7 @@ describe("prepareSave()", () => {
             const changeset = workspace
                 .in(SongBlueprint)
                 .select({ album: { artist: true } })
-                .prepareSave([input]);
+                .prepareSave_deleteMe([input]);
             const summary = await changeset.execute();
 
             // assert
@@ -1139,7 +1141,7 @@ describe("prepareSave()", () => {
             const changeset = workspace
                 .in(ArtistBlueprint)
                 .select(select)
-                .prepareSave(artist("Sunnexo", { songs: [song("A")] }));
+                .prepareSave_deleteMe(artist("Sunnexo", { songs: [song("A")] }));
             const summary = await changeset.execute();
 
             // assert
@@ -1155,7 +1157,7 @@ describe("prepareSave()", () => {
             await workspace
                 .in(ArtistBlueprint)
                 .select({ songs: true })
-                .prepareSave(artist("Sunnexo", { songs: [song("A")] }))
+                .prepareSave_deleteMe(artist("Sunnexo", { songs: [song("A")] }))
                 .execute();
 
             // assert
@@ -1173,7 +1175,7 @@ describe("prepareSave()", () => {
             const changeset = workspace
                 .in(SongBlueprint)
                 .select({ tags: true })
-                .prepareSave([song("A", { tags: [tag("rock"), tag("pop")] })]);
+                .prepareSave_deleteMe([song("A", { tags: [tag("rock"), tag("pop")] })]);
             const summary = await changeset.execute();
 
             // assert
@@ -1194,7 +1196,9 @@ describe("prepareSave()", () => {
             const changeset = workspace
                 .in(SongBlueprint)
                 .select({ tags: true })
-                .prepareSave([song("A", { tagIds: ["rock"], tags: [tag("Rock", { id: "rock" }), tag("pop")] })]);
+                .prepareSave_deleteMe([
+                    song("A", { tagIds: ["rock"], tags: [tag("Rock", { id: "rock" }), tag("pop")] }),
+                ]);
             const summary = await changeset.execute();
 
             // assert
@@ -1217,7 +1221,7 @@ describe("prepareSave()", () => {
             const next = song("A", { id: 1, tagIds: ["rock"], tags: [tag("Rock", { id: "rock" }), tag("pop")] });
 
             // act
-            const changeset = workspace.in(SongBlueprint).select({ tags: true }).prepareSave(next, previous);
+            const changeset = workspace.in(SongBlueprint).select({ tags: true }).prepareSave_deleteMe(next, previous);
             await changeset.execute();
 
             // assert

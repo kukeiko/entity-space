@@ -1,18 +1,20 @@
 import {
     copyEntities,
     Criterion,
+    entitiesToCriterion,
     Entity,
     EntityPage,
     EntityQuery,
     EntityQueryParameters,
     EntitySchema,
     EntitySort,
+    entityToId,
     isHydrated,
     matchesCriterion,
     mergeEntities,
     sortEntities,
 } from "@entity-space/elements";
-import { isDefined } from "@entity-space/utils";
+import { ComplexKeyMap, isDefined } from "@entity-space/utils";
 import { isEqual } from "lodash";
 import { Observable, Subject } from "rxjs";
 import { EntityQueryExecutionContext } from "../entity-query-execution-context";
@@ -28,11 +30,13 @@ export class EntityStore {
 
         this.#schema = schema;
         this.#idIndex = new EntityStoreUniqueIndex(schema.getIdPaths());
+        this.#createdIds = new ComplexKeyMap(schema.getIdPaths());
     }
 
     readonly #schema: EntitySchema;
     readonly #idIndex: EntityStoreUniqueIndex;
     readonly #changed = new Subject<EntityQueryExecutionContext | undefined>();
+    readonly #createdIds: ComplexKeyMap<Entity, Entity>;
     #unpagedCaches: EntityUnpagedCache[] = [];
     #pagedCaches: EntityPagedCache[] = [];
     #entities: (Entity | undefined)[] = [];
@@ -172,6 +176,66 @@ export class EntityStore {
 
         if (madeChanges) {
             this.#changed.next(context);
+        }
+    }
+
+    upsertCreated(previous: Entity, created: Entity): void {
+        this.remove(previous);
+        this.upsert([created], undefined, entitiesToCriterion([created], this.#schema.getIdPaths()));
+        this.#createdIds.set(previous, created);
+    }
+
+    getCreatedId(previous: Entity): Entity | undefined {
+        return this.#createdIds.get(previous);
+    }
+
+    updateJoins(schema: EntitySchema, previous: Entity, next: Entity): void {
+        this.#updateJoins(this.#schema, this.#entities.filter(isDefined), schema, previous, next);
+    }
+
+    #updateJoins(
+        schema: EntitySchema,
+        entities: readonly Entity[],
+        joinedSchema: EntitySchema,
+        previous: Entity,
+        next: Entity,
+    ): void {
+        const schemas = schema.getSchemas();
+
+        for (const schema of schemas) {
+            for (const relation of schema.getRelations()) {
+                for (const joinedConcreteSchema of joinedSchema.getSchemas()) {
+                    if (
+                        relation.isJoined() &&
+                        relation.getRelatedSchema().getName() === joinedConcreteSchema.getName()
+                    ) {
+                        for (const entity of entities) {
+                            if (relation.isJoinedWith(entity, previous)) {
+                                if (relation.isJoinedFromId()) {
+                                    const previousId = entityToId(schema, entity);
+                                    relation.writeJoin(entity, next);
+                                    const nextId = entityToId(schema, entity);
+                                    this.#createdIds.set(previousId, nextId);
+                                    this.#idIndex.replace(previousId, nextId);
+                                } else {
+                                    relation.writeJoin(entity, next);
+                                }
+                            }
+                        }
+                    } else if (relation.isEmbedded()) {
+                        for (const entity of entities) {
+                            const relatedEntities = relation.readValueAsArray(entity);
+                            this.#updateJoins(
+                                relation.getRelatedSchema(),
+                                relatedEntities,
+                                joinedConcreteSchema,
+                                previous,
+                                next,
+                            );
+                        }
+                    }
+                }
+            }
         }
     }
 
