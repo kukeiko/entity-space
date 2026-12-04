@@ -15,19 +15,19 @@ type RequiredPropertyKeys<T> = Exclude<
     undefined
 >;
 
-type InstanceDefault<T> = {
+export type InstanceDefault<T> = {
     [K in keyof T]?: T[K] extends BlueprintProperty<infer V>
         ? NullIfNullable<T[K], BoxIfContainer<T[K], PropertyValueType<Unbox<V>>>>
         : T[K];
 };
 
-type InstanceRequired<T> = {
+export type InstanceRequired<T> = {
     [K in RequiredPropertyKeys<T>]: T[K] extends BlueprintProperty<infer V>
         ? NullIfNullable<T[K], BoxIfContainer<T[K], PropertyValueType<Unbox<V>>>>
         : T[K];
 };
 
-type Instance<T> = InstanceDefault<T> & InstanceRequired<T>;
+export type Instance<T> = InstanceDefault<T> & InstanceRequired<T>;
 
 export type EntityBlueprintInstance<T> = T extends readonly Class[]
     ? T[number] extends infer C

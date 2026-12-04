@@ -7,4 +7,4 @@ export {
     SelectEntity,
     WhereEntity,
 } from "@entity-space/elements";
-export { EntityServiceContainer, EntityWorkspace } from "@entity-space/execution";
+export { EntityServices, EntityServiceContainer, EntityWorkspace } from "@entity-space/execution";
