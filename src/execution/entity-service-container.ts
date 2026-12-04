@@ -1,5 +1,6 @@
-import { EntitySchema, EntitySchemaCatalog } from "@entity-space/elements";
+import { Entity, EntityQuery, EntityQueryShape, EntitySchema, EntitySchemaCatalog } from "@entity-space/elements";
 import { Class, mutateMapEntry } from "@entity-space/utils";
+import { Observable } from "rxjs";
 import { EntityCache } from "./cache/entity-cache";
 import { EntityQueryTracing } from "./entity-query-tracing";
 import { EntitySchemaScopedServiceContainer } from "./entity-schema-scoped-service-container";
@@ -16,6 +17,7 @@ export class EntityServices {
     readonly #mutators = new Map<string, ExplicitEntityMutator[]>();
     readonly #mutatorsV4 = new Map<string, ExplicitEntityMutatorV4[]>();
     readonly #caches = new Map<unknown, EntityCache>();
+    #catchAllLoader?: (query: EntityQuery) => Observable<Entity[]>;
 
     getTracing(): EntityQueryTracing {
         return this.#tracing;
@@ -27,6 +29,20 @@ export class EntityServices {
 
     getSourcesFor(schema: EntitySchema): readonly EntitySource[] {
         return this.#sources.get(schema.getName())?.slice() ?? [];
+    }
+
+    setCatchAllLoader(loader: (query: EntityQuery) => Observable<Entity[]>): void {
+        this.#catchAllLoader = loader;
+    }
+
+    tryCreateCatchAllSource(queryShape: EntityQueryShape): EntitySource | undefined {
+        const loader = this.#catchAllLoader;
+
+        if (loader === undefined) {
+            return undefined;
+        }
+
+        return new EntitySource(this.#tracing, queryShape, ({ query }) => loader(query));
     }
 
     getExplicitHydratorsFor(schema: EntitySchema): readonly ExplicitEntityHydrator[] {
@@ -114,5 +130,11 @@ export class EntityServices {
     }
 }
 
+/**
+ * @deprecated use {@link EntityServices} instead
+ */
 export const EntityServiceContainer = EntityServices;
+/**
+ * @deprecated use {@link EntityServices} instead
+ */
 export type EntityServiceContainer = EntityServices;

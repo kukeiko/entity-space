@@ -8,7 +8,7 @@ import {
 } from "@entity-space/elements";
 import { isNot } from "@entity-space/utils";
 import { isEqual } from "lodash";
-import { EntityServiceContainer } from "../../entity-service-container";
+import { EntityServiceContainer, EntityServices } from "../../entity-service-container";
 import { AcceptedEntitySourcing } from "../accepted-entity-sourcing";
 import { DescribedEntitySourcing } from "../described-entity-sourcing";
 import { EntitySource } from "../entity-source";
@@ -132,7 +132,7 @@ function expandSelectionAndAcceptAgain(
 }
 
 export function describeSourcing(
-    services: EntityServiceContainer,
+    services: EntityServices,
     queryShape: EntityQueryShape,
 ): DescribedEntitySourcing | false {
     const acceptedSourcings: AcceptedEntitySourcing[] = [];
@@ -142,7 +142,7 @@ export function describeSourcing(
     targetSelection = expandSelectionByCriterion(targetSelection, queryShape, services);
 
     while (true) {
-        let bestAccepted = getBestAcceptedSourcing(sources, queryShape);
+        const bestAccepted = getBestAcceptedSourcing(sources, queryShape);
 
         if (bestAccepted === undefined) {
             break;
@@ -159,6 +159,18 @@ export function describeSourcing(
 
         if (!nextQueryShape) {
             break;
+        }
+    }
+
+    if (!acceptedSourcings.length && nextQueryShape !== undefined) {
+        const catchAllSource = services.tryCreateCatchAllSource(nextQueryShape);
+
+        if (catchAllSource !== undefined) {
+            const acceptedCatchAll = catchAllSource?.accept(nextQueryShape);
+
+            if (acceptedCatchAll !== false) {
+                acceptedSourcings.push(acceptedCatchAll);
+            }
         }
     }
 
