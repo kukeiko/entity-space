@@ -1,21 +1,14 @@
 import {
     Entity,
     EntityBlueprint,
-    EntityPage,
-    EntityPropertySort,
     EntityQuery,
-    EntityQueryParameters,
-    EntitySort,
-    EntitySortDirection,
     getSelectedSchemas,
     PackedEntitySelection,
-    selectionToPaths,
+    parseQuery,
     toRelationSelection,
     unpackSelection,
-    unpackSelectionWithoutDefault,
-    whereEntityToCriterion,
 } from "@entity-space/elements";
-import { Class, toPath } from "@entity-space/utils";
+import { Class } from "@entity-space/utils";
 import { uniqBy } from "lodash";
 import {
     concat,
@@ -43,8 +36,8 @@ import { EntityQueryExecutionContext } from "./entity-query-execution-context";
 import { EntityServiceContainer } from "./entity-service-container";
 import {
     EntityMutationOptions,
+    EntityQueryOptions,
     HydrateArguments,
-    QueryArguments,
     QueryCacheOptions,
 } from "./execution-arguments.interface";
 import { executeQuery } from "./functions/execute-query.fn";
@@ -71,7 +64,16 @@ export class EntityWorkspace {
 
     from<T extends Class[] | Class>(blueprint: T): EntityQueryBuilder<EntityBlueprint.Type<T>> {
         const schema = this.#services.getCatalog().getSchemaByBlueprint(blueprint);
-        return new EntityQueryBuilder(schema, args => this.#query$(args));
+        return new EntityQueryBuilder(this.#services, schema, (query, options) => this.#query$(query, options));
+    }
+
+    executeQueryString$(queryString: string, options?: EntityQueryOptions): Observable<Entity[]> {
+        const query = parseQuery(queryString, this.#services.getCatalog());
+        return this.#query$(query, options ?? {});
+    }
+
+    executeQuery$(query: EntityQuery, options?: EntityQueryOptions): Observable<Entity[]> {
+        return this.#query$(query, options ?? {});
     }
 
     in<T extends Class | Class[]>(blueprint: T): EntityMutationBuilder<T> {
@@ -114,10 +116,9 @@ export class EntityWorkspace {
         );
     }
 
-    #query$<T>(args: QueryArguments): Observable<T[]> {
+    #query$<T>(query: EntityQuery | false, options: EntityQueryOptions): Observable<T[]> {
         return defer(() => {
-            const { cache, isLoading$ } = args;
-            const query = this.#toQuery(args);
+            const { cache, isLoading$ } = options;
 
             if (query === false) {
                 // [todo] ❌ trace that a query was effectively ignored
@@ -171,52 +172,6 @@ export class EntityWorkspace {
                 }),
             );
         });
-    }
-
-    #toQuery({ schema, parameters: parametersArg, select, where, page, sort }: QueryArguments): EntityQuery | false {
-        const criteria = where ? whereEntityToCriterion(schema, where) : undefined;
-
-        if (criteria === false) {
-            return false;
-        }
-
-        const selection = unpackSelection(schema, select ?? {});
-        const parameters = parametersArg
-            ? new EntityQueryParameters(
-                  this.#services.getCatalog().getSchemaByBlueprint(parametersArg.blueprint),
-                  parametersArg.value,
-              )
-            : undefined;
-
-        let entitySort: EntitySort | undefined;
-
-        if (sort !== undefined && sort.length) {
-            const properties: EntityPropertySort[] = [];
-
-            for (const { key, ascending } of sort) {
-                const mode = ascending ? EntitySortDirection.Ascending : EntitySortDirection.Descending;
-
-                if (typeof key === "string") {
-                    properties.push(new EntityPropertySort(toPath(key), mode));
-                } else {
-                    const unpacked = unpackSelectionWithoutDefault(schema, key);
-
-                    for (const path of selectionToPaths(unpacked)) {
-                        properties.push(new EntityPropertySort(path, mode));
-                    }
-                }
-            }
-
-            entitySort = new EntitySort(properties);
-        }
-
-        let entityPage: EntityPage | undefined;
-
-        if (page !== undefined) {
-            entityPage = new EntityPage(page.from, page.to);
-        }
-
-        return new EntityQuery(schema, selection, criteria, parameters, entitySort, entityPage);
     }
 
     #toMaxTimestamp(cacheOptions: QueryCacheOptions): string | undefined {

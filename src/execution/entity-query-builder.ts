@@ -2,15 +2,26 @@ import {
     constructEntity,
     Entity,
     EntityBlueprint,
+    EntityPage,
+    EntityPropertySort,
+    EntityQuery,
+    EntityQueryParameters,
     EntitySchema,
+    EntitySort,
+    EntitySortDirection,
     PackedEntitySelection,
     SelectEntity,
+    selectionToPaths,
     unpackSelection,
+    unpackSelectionWithoutDefault,
     WhereEntity,
+    whereEntityToCriterion,
 } from "@entity-space/elements";
-import { Class } from "@entity-space/utils";
+import { Class, toPath } from "@entity-space/utils";
 import { lastValueFrom, map, Observable, Subject } from "rxjs";
+import { EntityServices } from "./entity-service-container";
 import {
+    EntityQueryOptions,
     QueryArguments,
     QueryArgumentsPage,
     QueryArgumentsParameters,
@@ -19,13 +30,19 @@ import {
 } from "./execution-arguments.interface";
 
 export class EntityQueryBuilder<T extends Entity = Entity, S extends PackedEntitySelection<T> = {}> {
-    constructor(schema: EntitySchema, queryFn: (args: QueryArguments) => Observable<T[]>) {
+    constructor(
+        services: EntityServices,
+        schema: EntitySchema,
+        queryFn: (query: EntityQuery | false, options: EntityQueryOptions) => Observable<T[]>,
+    ) {
+        this.#services = services;
         this.#schema = schema;
         this.#queryFn = queryFn;
     }
 
+    readonly #services: EntityServices;
     readonly #schema: EntitySchema;
-    readonly #queryFn: (args: QueryArguments) => Observable<T[]>;
+    readonly #queryFn: (query: EntityQuery | false, options: EntityQueryOptions) => Observable<T[]>;
     #selection: PackedEntitySelection<T> = {};
     #criteria: WhereEntity<T> = {};
     #parameters?: QueryArgumentsParameters;
@@ -76,7 +93,7 @@ export class EntityQueryBuilder<T extends Entity = Entity, S extends PackedEntit
     }
 
     get$(): Observable<SelectEntity<T, S>[]> {
-        return this.#queryFn(this.#toQueryArguments()) as Observable<SelectEntity<T, S>[]>;
+        return this.#queryFn(this.#toQuery(), this.#toQueryOptions()) as Observable<SelectEntity<T, S>[]>;
     }
 
     get(): Promise<SelectEntity<T, S>[]> {
@@ -106,7 +123,7 @@ export class EntityQueryBuilder<T extends Entity = Entity, S extends PackedEntit
     }
 
     getOne$(): Observable<SelectEntity<T, S>> {
-        return this.#queryFn(this.#toQueryArguments()).pipe(
+        return this.#queryFn(this.#toQuery(), this.#toQueryOptions()).pipe(
             map(entities => {
                 if (!entities[0]) {
                     throw new Error(`${this.#schema.getName()} entity not found`);
@@ -136,7 +153,7 @@ export class EntityQueryBuilder<T extends Entity = Entity, S extends PackedEntit
     }
 
     findOne$(): Observable<SelectEntity<T, S> | undefined> {
-        return this.#queryFn(this.#toQueryArguments()).pipe(
+        return this.#queryFn(this.#toQuery(), this.#toQueryOptions()).pipe(
             map(entities => {
                 return entities[0];
             }),
@@ -181,13 +198,62 @@ export class EntityQueryBuilder<T extends Entity = Entity, S extends PackedEntit
     #toQueryArguments(): QueryArguments {
         return {
             schema: this.#schema,
-            cache: this.#cache,
             parameters: this.#parameters,
             select: this.#selection,
             where: this.#criteria,
             page: this.#page,
             sort: this.#sort,
-            isLoading$: this.#indicate,
         };
+    }
+
+    #toQueryOptions(): EntityQueryOptions {
+        return { cache: this.#cache, isLoading$: this.#indicate };
+    }
+
+    #toQuery(): EntityQuery | false {
+        const { schema, parameters: parametersArg, select, where, page, sort } = this.#toQueryArguments();
+        const criteria = where ? whereEntityToCriterion(schema, where) : undefined;
+
+        if (criteria === false) {
+            return false;
+        }
+
+        const selection = unpackSelection(schema, select ?? {});
+        const parameters = parametersArg
+            ? new EntityQueryParameters(
+                  this.#services.getCatalog().getSchemaByBlueprint(parametersArg.blueprint),
+                  parametersArg.value,
+              )
+            : undefined;
+
+        let entitySort: EntitySort | undefined;
+
+        if (sort !== undefined && sort.length) {
+            const properties: EntityPropertySort[] = [];
+
+            for (const { key, ascending } of sort) {
+                const mode = ascending ? EntitySortDirection.Ascending : EntitySortDirection.Descending;
+
+                if (typeof key === "string") {
+                    properties.push(new EntityPropertySort(toPath(key), mode));
+                } else {
+                    const unpacked = unpackSelectionWithoutDefault(schema, key);
+
+                    for (const path of selectionToPaths(unpacked)) {
+                        properties.push(new EntityPropertySort(path, mode));
+                    }
+                }
+            }
+
+            entitySort = new EntitySort(properties);
+        }
+
+        let entityPage: EntityPage | undefined;
+
+        if (page !== undefined) {
+            entityPage = new EntityPage(page.from, page.to);
+        }
+
+        return new EntityQuery(schema, selection, criteria, parameters, entitySort, entityPage);
     }
 }

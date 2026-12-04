@@ -70,6 +70,7 @@ export * from "./query/functions/entity-to-query.fn";
 export * from "./query/is-equal-parameters.fn";
 export * from "./query/merge-queries.fn";
 export * from "./query/merge-query.fn";
+export * from "./query/parse-query.fn";
 export * from "./query/query-to-shape.fn";
 export * from "./query/reshape-query-shape.fn";
 export * from "./query/reshape-query.fn";

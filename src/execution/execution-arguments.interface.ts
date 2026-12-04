@@ -1,10 +1,10 @@
-import { Entity, EntitySchema, EntitySelection, PackedEntitySelection, WhereEntity } from "@entity-space/elements";
+import { Entity, EntitySchema, PackedEntitySelection, WhereEntity } from "@entity-space/elements";
 import { Class } from "@entity-space/utils";
 import { Subject } from "rxjs";
 
-export interface QueryOptions {
-    schema: EntitySchema;
-    selection: EntitySelection;
+export interface EntityQueryOptions {
+    cache?: boolean | QueryCacheOptions;
+    isLoading$?: Subject<boolean>;
 }
 
 export interface QueryReactivityOptions {
@@ -27,8 +27,6 @@ export interface QueryArguments {
     parameters?: QueryArgumentsParameters;
     sort?: QueryArgumentsSort[];
     page?: QueryArgumentsPage;
-    cache?: boolean | QueryCacheOptions;
-    isLoading$?: Subject<boolean>;
 }
 
 export interface QueryArgumentsParameters {
