@@ -32,10 +32,15 @@ class EntityQueryTraceMessageBuilder {
 export class EntityQueryTracing {
     #consoleEnabled = false;
     #filters: EntityQueryTracingFilter[] = [];
+    #sinks: ((message: string) => void)[] = [];
 
     enableConsole(flag = true): this {
         this.#consoleEnabled = flag;
         return this;
+    }
+
+    addSink(sink: (message: string) => void): void {
+        this.#sinks.push(sink);
     }
 
     addFilter(filter: EntityQueryTracingFilter): this {
@@ -228,23 +233,30 @@ export class EntityQueryTracing {
     }
 
     #log(build: (builder: EntityQueryTraceMessageBuilder) => unknown): void {
-        if (!this.#consoleEnabled) {
+        if (!this.#shouldLog) {
             return;
         }
 
         const builder = new EntityQueryTraceMessageBuilder();
         build(builder);
         const message = builder.buildMessage();
-        console.log(message);
+
+        if (this.#consoleEnabled) {
+            console.log(message);
+        }
+
+        for (const sink of this.#sinks) {
+            sink(message);
+        }
     }
 
     #logForQuery(query: EntityQuery, build: (builder: EntityQueryTraceMessageBuilder) => unknown): void {
-        if (!this.#consoleEnabled) {
-            return;
-        }
-
-        if (this.#consoleEnabled && this.#filters.every(filter => filter(query))) {
+        if (this.#filters.every(filter => filter(query))) {
             this.#log(build);
         }
+    }
+
+    #shouldLog(): boolean {
+        return this.#consoleEnabled || this.#sinks.length > 0;
     }
 }
