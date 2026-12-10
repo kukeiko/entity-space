@@ -138,6 +138,30 @@ describe("get()", () => {
         expect(actual).toStrictEqual(expected);
     });
 
+    it("should expand selection based on criteria", async () => {
+        // arrange
+        const artists: Artist[] = [
+            facade.construct(ArtistBlueprint, { id: 1, namespace: "dev" }),
+            facade.construct(ArtistBlueprint, { id: 2, namespace: "dev" }),
+        ];
+        const songs: Song[] = [
+            facade.construct(SongBlueprint, { id: 10, namespace: "dev", artistId: 1, name: "foo" }),
+            facade.construct(SongBlueprint, { id: 20, namespace: "dev", artistId: 2, name: "bar" }),
+        ];
+        const expected: Artist[] = [{ ...artists[0], songs: [{ ...songs[0] }] }];
+        repository.useMusic().useEntities({ artists, songs });
+        repository.useMusic().useLoadAllArtistsJoinSongs();
+
+        // act
+        const actual = await workspace
+            .from(ArtistBlueprint)
+            .where({ songs: { name: "foo" } })
+            .get();
+
+        // assert
+        expect(actual).toEqual(expected);
+    });
+
     it("should support entity-source that provides joined entities", async () => {
         // arrange
         const artists: Artist[] = [facade.construct(ArtistBlueprint, { id: 1, namespace: "dev" })];

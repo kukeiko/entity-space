@@ -137,18 +137,23 @@ export function describeSourcing(
 ): DescribedEntitySourcing | false {
     const acceptedSourcings: AcceptedEntitySourcing[] = [];
     const sources = services.getSourcesFor(queryShape.getSchema());
-    let nextQueryShape: EntityQueryShape | undefined = queryShape;
     let targetSelection = queryShape.getUnpackedSelection();
     targetSelection = expandSelectionByCriterion(targetSelection, queryShape, services);
+    queryShape = queryShape.with({ selection: targetSelection });
+    let nextQueryShape: EntityQueryShape | undefined = queryShape;
 
-    while (true) {
-        const bestAccepted = getBestAcceptedSourcing(sources, queryShape);
+    while (nextQueryShape !== undefined) {
+        const bestAccepted = getBestAcceptedSourcing(sources, nextQueryShape);
 
         if (bestAccepted === undefined) {
             break;
         }
 
-        const [expandAccepted, expandedSelection] = expandSelectionAndAcceptAgain(queryShape, bestAccepted, services);
+        const [expandAccepted, expandedSelection] = expandSelectionAndAcceptAgain(
+            nextQueryShape,
+            bestAccepted,
+            services,
+        );
 
         if (expandedSelection) {
             targetSelection = mergeSelections([targetSelection, expandedSelection]);
@@ -156,10 +161,6 @@ export function describeSourcing(
 
         acceptedSourcings.push(expandAccepted);
         nextQueryShape = expandAccepted.getReshapedShape().getOpenForCriteria();
-
-        if (!nextQueryShape) {
-            break;
-        }
     }
 
     if (!acceptedSourcings.length && nextQueryShape !== undefined) {
