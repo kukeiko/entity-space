@@ -13,7 +13,6 @@ import { EntityMutationCacheOptions, EntityMutationOptions } from "./execution-a
 import { EntityMutation, EntityMutationType } from "./mutation/structures/entity-mutation";
 import { ExecutedEntityMutation } from "./mutation/structures/executed-entity-mutation";
 
-// [todo] ❌ add method "markWriteRelationIdsOnly(selection)" (or similar) so user can have the option to have relation ids written without mutating the selected relation
 export class EntityMutationBuilder<B, S extends PackedEntitySelection<EntityBlueprint.Type<B>> = {}> {
     constructor(
         schema: EntitySchema,

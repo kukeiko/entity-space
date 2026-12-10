@@ -19,8 +19,6 @@ The callback receives the entities, the accepted selection, an execution context
 
 The library has an auto-join hydrator for joined relations. It uses the relation's join paths to build a criterion for the related schema, then loads related entities through registered sources. The owning entities must have the join properties needed for this lookup. This is not the mechanism used for embedded relations, which are nested values expected to come from their owning entity's source or another explicit hydrator.
 
-The current meaning of joined versus embedded is implemented as described above, but whether this distinction is the final design is undecided.
-
 ## Computed blueprint properties
 
 Blueprints can register computed selections and their required selections. The schema builder records this metadata, but the repository currently has no call site for `addComputedHydratorsFromSchemas()`. Verify that computed hydration is wired in a particular setup before relying on it; do not assume a computed declaration alone makes it run.

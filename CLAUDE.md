@@ -7,6 +7,7 @@
 - Use workspace-relative paths for repository tools. Don't infer filesystem paths from TypeScript baseUrl or import aliases. If an absolute path is necessary, verify it is under the workspace root first.
 - Don't use TypeScript enums. Use objects - like `EntityMutationType`.
 - Naming conventions (Id, Dto, readonly): see `.claude/rules/naming-convention.md`.
+- Before creating new types, classes, functions or files, invoke the `entity-space-code-style` skill.
 
 ## Domain knowledge (skills)
 

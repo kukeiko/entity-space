@@ -36,13 +36,9 @@ Caching is opt-in. When enabled, the workspace can read cached entities, load un
 
 Mutation caching is also opt-in and uses the configured cache key. The workspace exposes cache lifecycle methods; callers using temporary keys should destroy those caches when no longer needed.
 
-## Current behavior and future direction
-
-Automatic relation hydration currently applies to joined relations with join metadata and a related schema that can be queried through registered sources. Embedded relations are nested values, not relations loaded by this auto-join mechanism. Whether this is the final intended distinction is still an open design question; see the `entity-space-hydration` skill.
-
 ### Current mutation behavior
 
-The workspace currently exposes `save()`, `sync()`, and `delete()`. Each successful shortcut returns cloned post-execution `[next, previous]` snapshots and does not mutate its input entities. Scalar `save()` and `delete()` calls return scalar tuple members, using `undefined` when a scalar snapshot is empty; array `save()` calls, `sync()`, and array `delete()` calls return arrays. `save(current, previous?)` creates or updates the current root entities and handles selected related changes, including supported inbound related deletions; it does not delete previous root entities omitted from `current`. `sync(current, previous)` behaves like `save()` and also dispatches omitted previous root entities through delete mutators. `delete(entities)` dispatches the supplied entities as root deletions and, for selected relations, also handles supported inbound related deletions through delete mutators. See the `entity-space-mutation` skill.
+The workspace exposes `save(next, previous?)`, `sync(next, previous?)` and `delete(entities)` via `workspace.in(blueprint)`. They never mutate their input and return an `ExecutedEntityMutation` (`getNext()`, `getPrevious()`, `getErrors()`). `save()` creates/updates roots and selected related entities (including inbound related deletions), `sync()` additionally deletes `previous` roots missing from `next`, `delete()` deletes the given roots and selected inbound related entities. The implementation is incomplete (no partial success, `getPrevious()` is empty after execution); see the `entity-space-mutation` skill.
 
 An `upsert` mutator and workspace method may be added in the future; neither is part of the current API.
 

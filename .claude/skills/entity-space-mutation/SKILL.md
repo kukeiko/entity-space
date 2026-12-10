@@ -1,83 +1,99 @@
 ---
 name: entity-space-mutation
-description: Use when you need to understand mutators, changesets, and how save, sync and delete persist changes to entities.
+description: Use when you need to understand mutators and how save, sync and delete persist changes to entities (current implementation, known gaps, intended direction).
 ---
 
 # Mutation
 
-Mutations persist entity changes through callbacks registered with `EntityServiceContainer.for(blueprint)`.
+Mutations persist entity changes through callbacks (mutators) registered with `EntityServiceContainer.for(blueprint)`. Code lives in `src/execution/mutation/` plus `src/execution/entity-mutation-builder.ts`, and is wired up in `EntityWorkspace.#mutate()`.
+
+This document describes the **current implementation**, which is incomplete. See "Known gaps" and "Direction" before building on it.
+
+## Core concept: next & previous
+
+- `next`: the state the user wants to reach.
+- `previous`: the state the user currently has (what is known to be persisted).
+
+The user passes both to a mutation. The difference between them is what gets mutated. This concept is communicated to library users and must hold throughout all mutation logic (see "Direction").
 
 ## Consumer API
 
-Use `workspace.in(blueprint)` to build a mutation, optionally with `.select(...)` and `.cache(...)`.
+`workspace.in(blueprint)` returns an `EntityMutationBuilder`, optionally configured with `.select(...)` (which relations take part in the mutation) and `.cache(options | boolean)`.
 
-- `prepareSave(entityOrEntities, previous?)`, `prepareSync(entities, previous)` and `prepareDelete(entityOrEntities)` return an `EntityChangeset` without persisting anything. They throw if a change is not accepted by any registered mutator.
-- `save(...)`, `sync(...)` and `delete(...)` are shortcuts for `prepare*()` + `execute()`. After success, they return `[next, previous]` snapshots from the changeset and never mutate the given entities. Scalar `save(entity, previous?)` returns scalar tuple members; array `save` and `sync` return arrays. Array `delete` returns post-execution arrays, normally `[[], []]`; scalar `delete` returns optional scalar tuple members, normally `[undefined, undefined]`. They throw an `EntityMutationError` (carrying `changeset` and `summary`) if not all changes succeeded.
+- `save(next, previous?)`: creates/updates `next` roots and selected related entities. Never deletes roots.
+- `sync(next, previous?)`: like `save()`, plus deletes `previous` roots missing from `next`.
+- `delete(entities)`: deletes the given roots (internally `next = []`, `previous = entities`).
 
-## Changesets
+Each returns `Promise<ExecutedEntityMutation<T>>` with `getNext()`, `getPrevious()`, `getErrors()`, `hasErrors()`. Scalar input gives scalar `T` (`delete` gives `T | undefined`), array input gives `T[]`.
 
-An `EntityChangeset` never modifies the entities passed to it; it works on copies.
+The builder `structuredClone`s its input, so the caller's entities are never mutated. It then assigns temporary Ids to new entities (`assignTemporaryIds`) and writes relation join values (`writeRelationJoins`) before building an `EntityMutation`.
 
-- `prepareSave(next, previous?)`, `prepareSync(next, previous)` and `prepareDelete(entities)` diff entities into changes, then find mutators for them. If any change is not accepted by a registered mutator, preparation throws before persisting anything.
-- `getItems()` / `items$`: one frozen `EntityChangeItem` snapshot per planned change (`key`, `schema`, `type`, `entity`, `previous`, `path`, `dependsOn`, `status`, `error`, `errorPath`). Planning upgrades immutable `EntityChange` values to `PlannedEntityChange` via `toPlanned()`. Statuses are `pending`, `running`, `succeeded`, `failed`, `blocked` and `cancelled`.
-- Callers must supply uniquely assigned temporary negative Ids for new entities so they can be identified and related before creation. Temporary entity and relation Ids are passed to mutators unchanged; mutators must treat them as new and return persisted Ids.
-- `execute()`: dispatches ready mutations in dependency order, independent ones in parallel. Changes depend on other changes, not batches: a change related to a new entity through an outbound or inbound relation depends on that entity being created first. Dependents of changes that did not succeed are `blocked`; independent work continues. Resolves with an `EntityChangesetSummary` (`succeeded`, `partial`, `failed` or `cancelled`, with items grouped by status) and does not reject because changes failed. Executing again retries only outstanding changes.
-- `getNext()`: next entities with created Ids and persisted values; uncreated entities keep their supplied temporary Ids across retries.
-- `getPrevious()`: only state known to be persisted, used as the baseline for retries.
-- `update(next)`: replans with edited next entities (based on `getNext()`); errors are kept on items with the same key until they run again.
-- `cancel()`: stops dispatching further work, aborts `context.signal` for running mutators, and cancels undispatched changes.
+## Pipeline
 
-The cache, if enabled, is written once at the end of `execute()` with only what was persisted.
-Successful creates and updates advance the retry baseline, and successful deletes are removed from it. Persisted entities no longer reachable from the roots are still retained internally so retries neither create them again nor lose their baseline.
+`EntityMutation` → `planMutation()` → `PlannedEntityMutation` (sorted `AcceptedEntityMutation[]`) → `executePlannedMutation()` → `ExecutedEntityMutation`.
 
-## Mutators
+### 1. Planning context
 
-Register one-entity or batch callbacks with `addCreateOneMutator` / `addCreateMutator`, `addUpdateOneMutator` / `addUpdateMutator`, `addSaveOneMutator` / `addSaveMutator`, and `addDeleteOneMutator` / `addDeleteMutator`. For every mutator kind, `select` declares which related changes that mutator can handle. Callbacks receive the entity or entities, accepted selection, and an `EntityMutationContext`; they may return synchronous or asynchronous results.
+`EntityMutationContext` holds two private `EntityCache`s: `nextCache` (filled with `next`) and `previousCache` (filled with `previous`). The same context object is passed to every mutator callback (it currently exposes only the two caches).
 
-The mutator kinds handle these effective entity changes:
+### 2. Change detection (`toEntityChangeGraph`)
 
-- `create`: create new entities and selected related entities.
-- `update`: update existing entities and selected related entities.
-- `delete`: delete existing entities and selected related entities.
-- `save`: create and update current entities and selected related entities, and delete selected existing related inbound entities.
+Builds an `EntityChangeGraph` of `EntityChangeNode`s (one per entity occurrence, nested by relation) each optionally holding an `EntityChange` (`create` | `update` | `delete`):
 
-Outcome contract:
+- Root deletes (`sync`/`delete` only): `previous` roots not in `nextCache`. For each, selected joined **inbound** related entities are deleted too, unless they exist in `nextCache` (moved to another parent).
+- Root saves (`save`/`sync` only), recursively over selected relations:
+    - `create` if the entity is new (temporary Id), else `update` if there is no previous version or `isEntityUpdateEqual` finds a difference in primitives, else no change.
+    - Previous versions are looked up in `previousCache` by Id.
+    - Joined inbound related entities present in the previous parent but missing from `nextCache` become `delete`s.
+    - Embedded related entities are paired with their previous counterparts (`toEntityPairs`); they are `create` if the parent is new, else `update`/no change as above. Removed embedded entries are **not** detected yet.
+    - Removing an outbound reference is not a delete; it is an update of the parent's join value.
+- Occurrences of the same entity object share one `EntityChange`, so it is mutated once.
 
-- One-entity mutators: a throw fails only that entity.
-- Batch mutators return what they persisted. A throw means nothing of the batch was persisted, and all of its changes fail.
-- `context.fail(entity, error, { path? })` reports an entity passed to the mutator (or nested within one) as not persisted. `path` locates the offending property for validation errors.
-- `context.succeed(input, persisted)` explicitly matches a returned entity to its input. Otherwise, returned entities are matched by reference, then by Id, then by globally smallest property difference across the batch (ties use position); order is not otherwise relied upon. Nested relations are matched within matched pairs.
-- Inputs neither returned nor failed fail with "the mutator did not return this entity". Delete mutators need not return anything.
-- Aggregate save mutators should return nested entities in their root's relations as well. Failing a root also fails entities nested within it.
-- Use `context.signal` to abort running requests when the changeset is cancelled.
+If there are no changes, `planMutation` returns `undefined` and the workspace returns the cloned `next`/`previous` unchanged.
 
-Mutation selection limits which related entities are traversed, and each mutator's `select` declares which related changes that mutator can handle. A save mutator can persist the current aggregate state for the selected relations it accepts, including removals, without inspecting `previous` to discover missing children. An empty array represents clearing a selected relation, while an omitted/`undefined` relation is left unchanged. Related changes not handled by that save mutator may be accepted by other compatible mutators.
+### 3. Mutator acceptance
 
-`sync()` uses the same create/update and selected related-change handling as `save()`, and also dispatches previous root entities omitted from the current set as deletions. It uses the existing mutator kinds; there is no separate sync mutator. `previous` is required as the baseline for root deletion detection.
+Candidate mutators: the explicit mutators of the root schema, then `PathedEntityMutator`s wrapping the explicit mutators of every related schema in the selection (shallow paths first). In that order, each mutator `accept()`s every still-unaccepted change of a supported type within `intersect(mutator.select, mutation selection)`: first come, first served. If any change remains unaccepted, planning **throws** (`not all mutations have been accepted`).
 
-An `upsert` mutator and workspace method are possible future additions, not part of the current API.
+Mutator types (`EntityMutatorType`): `create`, `update`, `delete`, and `save` (create + update + delete of selected related). Registration methods: `addCreateOneMutator` / `addCreateMutator`, `addUpdateOneMutator` / `addUpdateMutator`, `addSaveOneMutator` / `addSaveMutator`, `addDeleteOneMutator` / `addDeleteMutator`, each taking the callback and an optional `select`.
 
-## Save, sync, and delete behavior
+### 4. Ordering
 
-`save()` classifies current entities as creates or updates. If `previous` is supplied, it is used to detect selected related changes, including supported inbound related deletions, but it does not detect or dispatch root deletions. This allows callers to save only changed current entities against a broader previous baseline without deleting the omitted roots.
+`sortAcceptedMutationsByDependency` topologically sorts accepted mutations (cycles throw):
 
-`sync()` additionally compares the current root entities with `previous`; previous roots omitted from the current set are sent to a registered delete mutator. If no suitable delete mutator is registered, preparing the changeset throws. `sync()` accepts arrays of current and previous entities.
+- outbound relation: the related entity is mutated before the parent (its Id is needed for the join).
+- inbound relation: the parent is mutated before the related entity, except for deletes, where the related entity is deleted first.
+- embedded relations inherit the mutator of their parent.
 
-`delete()` dispatches the supplied entities as root deletions. It also traverses selected relations and dispatches supported inbound joined related entities as deletions. Successfully deleted entities are removed from the changeset's `getPrevious()`; entities that failed to be deleted remain.
+### 5. Execution
 
-## Reliability notes
+Accepted mutations run **sequentially** in sorted order.
 
-There is no all-or-nothing transaction or rollback guarantee; partial persistence is reported per change and can be retried with the same changeset.
+- Create/update/save: the entities with changes accepted by this mutator are queried from `nextCache` (temporary Ids resolved to created Ids) and dispatched. Returned entities are paired with dispatched ones; temporary Ids are mapped to created Ids (`cache.upsertCreated`, which also updates joins). Returned entities are upserted into `nextCache` and `previousCache` (`save` uses `upsertQuery` so inbound relations missing from the result are evicted).
+- Delete: entities are queried from `previousCache`, dispatched, then removed from `previousCache`.
 
-## Design choices (keep in mind)
+Afterwards, the result is the `next` roots re-read from `nextCache` with created Ids. If caching is enabled: `delete` removes `previous` from the cache, `save` upserts the result, `sync` does nothing yet.
 
-These trade-offs were deliberate in the changeset rework; changing them would be a breaking or behavioral shift.
+## Known gaps (current implementation)
 
-- **Shortcut results are copies.** `prepare*`, `EntityChangeset`, and the `save()`, `sync()` and `delete()` shortcuts do not mutate the objects passed in. Successful shortcuts return `[next, previous]` from the changeset after execution; scalar `save` and `delete` preserve scalar tuple members (or `undefined` when a scalar snapshot is empty), while `sync` and array inputs return arrays. Use `prepare*` + `execute()` when partial success or retries need to be handled without throwing.
-- **Retrying a failed nested change often needs a separate mutator.** Aggregate `save` mutators accept nested creates/updates/deletes only together with a change on the root. If the root succeeded but a nested entity failed (e.g. one song under a new artist), a later `execute()` will not re-dispatch that nested item through the save mutator alone. Retrying it requires another mutator that accepts that schema without the root (e.g. `addCreateMutator` on the nested blueprint), or replanning so the root change is outstanding again.
+- **`getPrevious()` is always `[]` after an execution** that had changes, and `getErrors()` is always `[]`. Feeding the result back as `next`/`previous` therefore does not work yet.
+- **No partial success.** A batch mutator that throws rejects the whole `mutate()` promise. `*One` mutators swallow per-entity errors (the `context.fail` call is commented out). For create/update/save the missing returned entity then throws `mutator did not return all entities`. For deletes the failure is lost and the entity is removed from `previousCache` anyway.
+- `EntityMutationOutcomes`, `toMutationOutcomes` and `applyOutcomes` are unused.
+- No "review before save": planning is internal to `EntityWorkspace.#mutate()`; changes cannot be inspected before execution, and there is no reactive progress.
+- No parallel execution of independent mutations.
+- `save` mutators should take priority over others during acceptance (todo).
+- `EntityChangeGraph.toQuery` ignores relation criteria (todo).
+- Removed embedded entries are not detected (skipped test); recursive embedded delete is skipped.
+- `sync` does not write to the cache.
+- `.construct()` should assign temporary Ids instead of the builder (todo).
 
-## Known gaps (not implemented yet)
+## Direction
 
-Still worth addressing if we revisit the API.
+Goals agreed with the user (details still being decided):
 
-- **`update()` does not detect "fresh" objects after partial success.** Pass entities derived from `getNext()` so entities already created in an earlier `execute()` keep their Ids and item keys. If `update()` is given new object graphs without those Ids, the planner may treat them as new creates and dispatch duplicate creates. There is no runtime warning yet.
+- **next/previous round trip.** An executed mutation returns `next` and `previous`. On full success they are equal, and mutating again with them makes no changes. On partial success, `previous` reflects what was actually persisted and `next` keeps the desired state (with created Ids applied), so they can be fed back in.
+- **Retry.** After an availability failure (e.g. 504), the user retries by calling the same mutation again with the returned `next` and `previous`.
+- **Business failures.** After e.g. a validation failure, the end user edits `next` in a UI form, and the edited `next` is fed back in with the previous `previous`.
+- **Review before save (opt-in).** A library user can show the end user the changes to be made before running them. Once execution starts, progress and errors can be observed reactively.
+
+Decisions on how to get there are recorded below as they are made.
