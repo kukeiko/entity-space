@@ -1,5 +1,6 @@
 ---
-description: Read this whenever you need to understand blueprints, which define the shape of an entity type.
+name: entity-space-blueprint
+description: Use when you need to understand blueprints, which define the shape of an entity type (properties, relations, computed properties).
 ---
 
 # Blueprint
