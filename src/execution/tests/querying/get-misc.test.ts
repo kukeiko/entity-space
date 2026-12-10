@@ -174,6 +174,44 @@ describe("get()", () => {
         expect(artists).toEqual([]);
     });
 
+    describe("should support or criteria on related entities", () => {
+        it("query is or, source is not", async () => {
+            // arrange
+            const loadArtistsBySongNameAndDuration = repository.useMusic().useLoadArtistsBySongNameAndDuration();
+            const artists: Artist[] = [
+                facade.construct(ArtistBlueprint, { id: 1, namespace: "dev" }),
+                facade.construct(ArtistBlueprint, { id: 2, namespace: "dev" }),
+            ];
+
+            const songs: Song[] = [
+                facade.construct(SongBlueprint, { id: 10, namespace: "dev", artistId: 1, name: "Foo", duration: 100 }),
+                facade.construct(SongBlueprint, { id: 11, namespace: "dev", artistId: 1, name: "Bar", duration: 200 }),
+                facade.construct(SongBlueprint, { id: 12, namespace: "dev", artistId: 1, name: "Baz", duration: 200 }),
+            ];
+
+            repository.useMusic().useEntities({ artists, songs });
+
+            const expected: Artist[] = [{ ...artists[0], songs: [{ ...songs[0], ...songs[1] }] }];
+
+            // act
+            const actual = await workspace
+                .from(ArtistBlueprint)
+                .where({
+                    songs: [
+                        { name: "Foo", duration: 100 },
+                        { name: "Bar", duration: 200 },
+                    ],
+                })
+                .get();
+
+            // assert
+            expect(actual).toEqual(expected);
+            expect(loadArtistsBySongNameAndDuration).toHaveBeenCalledTimes(2);
+            expect(loadArtistsBySongNameAndDuration).toHaveBeenCalledWith("Foo", 100);
+            expect(loadArtistsBySongNameAndDuration).toHaveBeenCalledWith("Bar", 200);
+        });
+    });
+
     it("should work (complex)", async () => {
         // arrange
         const createdAt = "2025-05-19T03:27:16.292Z";

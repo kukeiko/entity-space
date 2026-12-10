@@ -15,7 +15,7 @@ import {
     TagBlueprint,
 } from "@entity-space/elements/testing";
 import { jsonClone } from "@entity-space/utils";
-import { uniqBy } from "lodash";
+import { groupBy, uniqBy } from "lodash";
 import { vi } from "vitest";
 import { EntityServiceContainer } from "../../entity-service-container";
 import { HydrateEntitiesFn } from "../../hydration/entity-hydrator";
@@ -290,6 +290,31 @@ export class MusicRepository extends InMemoryRepository<MusicEntities, "tags" | 
         this.#services.for(ArtistBlueprint).addSource({
             where: { name: { $inArray: true } },
             load: ({ criteria: { name } }) => load(name.$inArray),
+        });
+
+        return load;
+    }
+
+    useLoadArtistsBySongNameAndDuration() {
+        const load = vi.fn((name: string, duration: number) => {
+            const songs = this.filter("songs", song => song.name === name && song.duration === duration);
+            const songsByArtistId = groupBy(songs, song => song.artistId);
+            const songArtistIds = Object.keys(songsByArtistId).map(str => parseInt(str));
+
+            return this.filter("artists", filterByIds(songArtistIds)).map(artist => ({
+                ...artist,
+                songs: songsByArtistId[artist.id] ?? [],
+            }));
+        });
+
+        this.#services.for(ArtistBlueprint).addSource({
+            where: { songs: { name: { $equals: true }, duration: { $equals: true } } },
+            select: { songs: true },
+            load: ({
+                criteria: {
+                    songs: { duration, name },
+                },
+            }) => load(name.$equals, duration.$equals),
         });
 
         return load;

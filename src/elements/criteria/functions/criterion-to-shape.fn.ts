@@ -1,4 +1,6 @@
 import { primitiveToType } from "@entity-space/utils";
+import { AndCriterion } from "../and-criterion";
+import { AndCriterionShape } from "../and-criterion-shape";
 import { Criterion } from "../criterion";
 import { CriterionShape } from "../criterion-shape";
 import { EntityCriterion } from "../entity-criterion";
@@ -13,6 +15,8 @@ import { NotEqualsCriterion } from "../not-equals-criterion";
 import { NotEqualsCriterionShape } from "../not-equals-criterion-shape";
 import { NotInArrayCriterion } from "../not-in-array-criterion";
 import { NotInArrayCriterionShape } from "../not-in-array-criterion-shape";
+import { OrCriterion } from "../or-criterion";
+import { OrCriterionShape } from "../or-criterion-shape";
 import { SomeCriterion } from "../some-criterion";
 import { SomeCriterionShape } from "../some-criterion-shape";
 
@@ -37,6 +41,10 @@ export function criterionToShape(criterion: Criterion): CriterionShape {
         return new InRangeCriterionShape(criterion.getValueType());
     } else if (criterion instanceof SomeCriterion) {
         return new SomeCriterionShape(criterionToShape(criterion.getCriterion()));
+    } else if (criterion instanceof OrCriterion) {
+        return new OrCriterionShape(criterion.getCriteria().map(criterionToShape));
+    } else if (criterion instanceof AndCriterion) {
+        return new AndCriterionShape(criterion.getCriteria().map(criterionToShape));
     } else {
         throw new Error(`not yet implemented: mapping a criterion of type "${criterion.type}" to its shape`);
     }

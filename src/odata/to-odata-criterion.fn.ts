@@ -1,6 +1,6 @@
 import { EntityProperty, EntitySchema, WhereEntity, WherePrimitive } from "@entity-space/elements";
 import { isDefined, isPrimitive } from "@entity-space/utils";
-import { ODataArrayCriterion, ODataCriterion } from "./odata";
+import { ODataArrayCriterion, ODataCriterion, ODataLogicalCriterion } from "./odata";
 
 export function toODataCriterion(
     schema: EntitySchema,
@@ -14,37 +14,48 @@ export function toODataCriterion(
     const oDataCriterion: ODataCriterion = { combinator: "and", criteria: [] };
 
     for (const [key, value] of Object.entries(criterion)) {
-        if (schema.isPrimitive(key)) {
-            const property = schema.getPrimitive(key);
-            const result = primitiveToODataCriterion(property, value as any, path);
+        const orCriterion: ODataLogicalCriterion = { combinator: "or", criteria: [] };
+        const items = Array.isArray(value) ? value : [value];
 
-            if (result !== undefined) {
-                oDataCriterion.criteria.push(result);
-            }
-        } else if (schema.isRelation(key)) {
-            const relation = schema.getRelation(key);
-            const dtoName = relation.getDtoName();
-
-            if (relation.isArray()) {
-                const name = path.length ? [...path, dtoName].join("/") : dtoName;
-                const relatedResult = toODataCriterion(relation.getRelatedSchema(), value);
-
-                if (relatedResult !== undefined) {
-                    const result: ODataArrayCriterion = {
-                        operation: "any",
-                        property: name,
-                        criterion: relatedResult,
-                    };
-
-                    oDataCriterion.criteria.push(result);
-                }
-            } else {
-                const result = toODataCriterion(relation.getRelatedSchema(), value, [...path, dtoName]);
+        for (const item of items) {
+            if (schema.isPrimitive(key)) {
+                const property = schema.getPrimitive(key);
+                const result = primitiveToODataCriterion(property, item as any, path);
 
                 if (result !== undefined) {
-                    oDataCriterion.criteria.push(result);
+                    orCriterion.criteria.push(result);
+                }
+            } else if (schema.isRelation(key)) {
+                const relation = schema.getRelation(key);
+                const dtoName = relation.getDtoName();
+
+                if (relation.isArray()) {
+                    const name = path.length ? [...path, dtoName].join("/") : dtoName;
+                    const relatedResult = toODataCriterion(relation.getRelatedSchema(), item);
+
+                    if (relatedResult !== undefined) {
+                        const result: ODataArrayCriterion = {
+                            operation: "any",
+                            property: name,
+                            criterion: relatedResult,
+                        };
+
+                        orCriterion.criteria.push(result);
+                    }
+                } else {
+                    const result = toODataCriterion(relation.getRelatedSchema(), item, [...path, dtoName]);
+
+                    if (result !== undefined) {
+                        orCriterion.criteria.push(result);
+                    }
                 }
             }
+        }
+
+        if (orCriterion.criteria.length === 1) {
+            oDataCriterion.criteria.push(orCriterion.criteria[0]);
+        } else {
+            oDataCriterion.criteria.push(orCriterion);
         }
     }
 
@@ -120,6 +131,14 @@ function primitiveToODataCriterion(
         } else if (to !== undefined) {
             return { property: name, operation: "le", value: to };
         }
+    } else if (criterion.$greater !== undefined) {
+        return { property: name, operation: "gt", value: criterion.$greater };
+    } else if (criterion.$greaterEqals !== undefined) {
+        return { property: name, operation: "ge", value: criterion.$greaterEqals };
+    } else if (criterion.$lesser !== undefined) {
+        return { property: name, operation: "lt", value: criterion.$lesser };
+    } else if (criterion.$lesserEquals !== undefined) {
+        return { property: name, operation: "le", value: criterion.$lesserEquals };
     }
 
     return undefined;

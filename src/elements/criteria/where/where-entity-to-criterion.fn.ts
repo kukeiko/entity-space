@@ -7,12 +7,17 @@ import { InArrayCriterion } from "../in-array-criterion";
 import { InRangeCriterion } from "../in-range-criterion";
 import { NotEqualsCriterion } from "../not-equals-criterion";
 import { NotInArrayCriterion } from "../not-in-array-criterion";
+import { OrCriterion } from "../or-criterion";
 import { SomeCriterion } from "../some-criterion";
 import {
     isWhereEntity,
     isWhereEquals,
+    isWhereGreater,
+    isWhereGreaterEquals,
     isWhereInArray,
     isWhereInRange,
+    isWhereLesser,
+    isWhereLesserEquals,
     isWhereNever,
     isWhereNotEquals,
     isWhereNotInArray,
@@ -39,17 +44,49 @@ export function whereEntityToCriterion(schema: EntitySchema, where: WhereEntity)
             criterion[key] = new InArrayCriterion(value.$inArray);
         } else if (isWhereNotInArray(value)) {
             criterion[key] = new NotInArrayCriterion(value.$notInArray);
-        } else if (isWhereEntity(value) && schema.isRelation(key)) {
-            const relation = schema.getRelation(key);
-            const nested = whereEntityToCriterion(relation.getRelatedSchema(), value);
+        } else if (isWhereGreater(value)) {
+            criterion[key] = new InRangeCriterion(value.$greater, undefined, false);
+        } else if (isWhereGreaterEquals(value)) {
+            criterion[key] = new InRangeCriterion(value.$greaterEqals, undefined);
+        } else if (isWhereLesser(value)) {
+            criterion[key] = new InRangeCriterion(undefined, value.$lesser, false);
+        } else if (isWhereLesserEquals(value)) {
+            criterion[key] = new InRangeCriterion(undefined, value.$lesserEquals);
+        } else if (schema.isRelation(key)) {
+            const items = Array.isArray(value) ? value : [value];
 
-            if (nested === false) {
-                return false;
-            } else if (nested !== undefined) {
-                if (relation.isArray()) {
-                    criterion[key] = new SomeCriterion(nested);
+            if (!items.every(item => isWhereEntity(item))) {
+                continue;
+            }
+
+            const relation = schema.getRelation(key);
+            const criteria: Criterion[] = [];
+
+            for (const item of items) {
+                const nested = whereEntityToCriterion(relation.getRelatedSchema(), item);
+
+                if (nested === false) {
+                    return false;
+                } else if (nested !== undefined) {
+                    criteria.push(nested);
+                }
+            }
+
+            if (!criteria.length) {
+                continue;
+            }
+
+            if (relation.isArray()) {
+                if (criteria.length > 1) {
+                    criterion[key] = new SomeCriterion(new OrCriterion(criteria));
                 } else {
-                    criterion[key] = nested;
+                    criterion[key] = new SomeCriterion(criteria[0]);
+                }
+            } else {
+                if (criteria.length > 1) {
+                    criterion[key] = new OrCriterion(criteria);
+                } else {
+                    criterion[key] = criteria[0];
                 }
             }
         }

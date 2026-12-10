@@ -6,14 +6,28 @@ export type WhereNotEquals<T = any> = { $notEquals: T };
 export type WhereInArray<T = any> = { $inArray: T[] };
 export type WhereNotInArray<T = any> = { $notInArray: T[] };
 export type WhereInRange<T = any> = { $inRange: [T | undefined, T | undefined] };
+export type WhereGreater<T = any> = { $greater: T };
+export type WhereGreaterEquals<T = any> = { $greaterEqals: T };
+export type WhereLesser<T = any> = { $lesser: T };
+export type WhereLesserEquals<T = any> = { $lesserEquals: T };
 
 export type WherePrimitive<T = ReturnType<Primitive>> =
-    | Partial<WhereEquals<T> & WhereNotEquals<T> & WhereInArray<T> & WhereNotInArray<T> & WhereInRange<T>>
+    | Partial<
+          WhereEquals<T> &
+              WhereNotEquals<T> &
+              WhereInArray<T> &
+              WhereNotInArray<T> &
+              WhereInRange<T> &
+              WhereGreater<T> &
+              WhereGreaterEquals<T> &
+              WhereLesser<T> &
+              WhereLesserEquals<T>
+      >
     | T
     | T[];
 
 export type WhereEntityProperty<T, U = Unbox<T>> =
-    NonNullable<U> extends ReturnType<Primitive> ? WherePrimitive<U> : WhereEntity<U>;
+    NonNullable<U> extends ReturnType<Primitive> ? WherePrimitive<U> : WhereEntity<U> | WhereEntity<U>[];
 
 export type WhereEntity<T = Entity> = { [K in keyof T]?: WhereEntityProperty<T[K]> };
 
@@ -45,6 +59,22 @@ export function isWhereInRange(value: any): value is WhereInRange {
     const inRange = (value as WhereInRange).$inRange;
 
     return Array.isArray(inRange) && inRange.length === 2 && !(inRange[0] === undefined && inRange[1] === undefined);
+}
+
+export function isWhereGreater(value: any): value is WhereGreater {
+    return isObject(value) && (value as WhereGreater).$greater !== undefined;
+}
+
+export function isWhereGreaterEquals(value: any): value is WhereGreaterEquals {
+    return isObject(value) && (value as WhereGreaterEquals).$greaterEqals !== undefined;
+}
+
+export function isWhereLesser(value: any): value is WhereLesser {
+    return isObject(value) && (value as WhereLesser).$lesser !== undefined;
+}
+
+export function isWhereLesserEquals(value: any): value is WhereLesserEquals {
+    return isObject(value) && (value as WhereLesserEquals).$lesserEquals !== undefined;
 }
 
 export function isWhereEntity(value: any): value is WhereEntity {

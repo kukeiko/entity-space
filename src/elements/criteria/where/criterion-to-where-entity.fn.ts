@@ -31,6 +31,9 @@ function createDefault(shape: WhereEntityShape): WhereEntity {
 }
 
 export function criterionToWhereEntity(shape: WhereEntityShape, criterion?: Criterion): WhereEntity {
+    // [todo] ❌ in prod app, I believed I was already using "or" combine relational criteria,
+    // but I forgot to add support for that in this function. Seems like the actual query sent to backend didn't contain the criteria
+    // and I didn't notice because of caller-side filtering.
     if (criterion !== undefined && !(criterion instanceof EntityCriterion)) {
         throw new Error("not yet implemented");
     }
