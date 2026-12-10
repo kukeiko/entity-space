@@ -10,8 +10,7 @@ import {
 } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { EntityWorkspace } from "../../entity-workspace";
-import { MutateEntitiesFn } from "../../mutation-v4/types/mutate-entity-fn.type";
-import { CreateEntitiesFn, SaveEntitiesFn, UpdateEntitiesFn } from "../../mutation/entity-mutation-function.type";
+import { MutateEntitiesFn } from "../../mutation/types/mutate-entity-fn.type";
 import { TestFacade, TestRepository } from "../../testing";
 
 describe("save() creates one entity", () => {
@@ -80,7 +79,7 @@ describe("save() creates one entity", () => {
             const saved = result.getNext();
 
             // assert
-            expect(createItems).toHaveBeenCalledWith<Parameters<CreateEntitiesFn<ItemBlueprint>>>({
+            expect(createItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched],
                 selection: {},
                 context: expect.anything(),
@@ -118,7 +117,7 @@ describe("save() creates one entity", () => {
             const saved = result.getNext();
 
             // assert
-            expect(saveItems).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
+            expect(saveItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched],
                 selection: {},
                 context: expect.anything(),
@@ -136,7 +135,7 @@ describe("save() creates one entity", () => {
             const saved = result.getNext();
 
             // assert
-            expect(createItems).toHaveBeenCalledWith<Parameters<CreateEntitiesFn<ItemBlueprint>>>({
+            expect(createItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched],
                 selection: {},
                 context: expect.anything(),
@@ -171,12 +170,12 @@ describe("save() creates one entity", () => {
 
             // assert
             expect(saveItemTypes).toHaveBeenCalledBefore(saveItems);
-            expect(saveItemTypes).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemTypeBlueprint>>>({
+            expect(saveItemTypes).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemTypeBlueprint>>>({
                 entities: [windforce.dispatched.itemType],
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saveItems).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
+            expect(saveItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
@@ -196,12 +195,12 @@ describe("save() creates one entity", () => {
 
             // assert
             expect(createItemTypes).toHaveBeenCalledBefore(createItems);
-            expect(createItemTypes).toHaveBeenCalledWith<Parameters<CreateEntitiesFn<ItemTypeBlueprint>>>({
+            expect(createItemTypes).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemTypeBlueprint>>>({
                 entities: [windforce.dispatched.itemType],
                 selection: {},
                 context: expect.anything(),
             });
-            expect(createItems).toHaveBeenCalledWith<Parameters<CreateEntitiesFn<ItemBlueprint>>>({
+            expect(createItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
@@ -265,12 +264,12 @@ describe("save() creates one entity", () => {
 
             // assert
             expect(saveItemTypes).toHaveBeenCalledBefore(saveItems);
-            expect(saveItemTypes).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemTypeBlueprint>>>({
+            expect(saveItemTypes).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemTypeBlueprint>>>({
                 entities: [windforce.dispatched.itemType],
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saveItems).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
+            expect(saveItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
@@ -290,12 +289,12 @@ describe("save() creates one entity", () => {
 
             // assert
             expect(updateItemTypes).toHaveBeenCalledBefore(createItems);
-            expect(updateItemTypes).toHaveBeenCalledWith<Parameters<UpdateEntitiesFn<ItemTypeBlueprint>>>({
+            expect(updateItemTypes).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemTypeBlueprint>>>({
                 entities: [windforce.dispatched.itemType],
                 selection: {},
                 context: expect.anything(),
             });
-            expect(createItems).toHaveBeenCalledWith<Parameters<CreateEntitiesFn<ItemBlueprint>>>({
+            expect(createItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
@@ -367,12 +366,12 @@ describe("save() creates one entity", () => {
 
             // assert
             expect(saveItems).toHaveBeenCalledBefore(saveItemSockets);
-            expect(saveItems).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
+            expect(saveItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saveItemSockets).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemSocketBlueprint>>>({
+            expect(saveItemSockets).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemSocketBlueprint>>>({
                 entities: windforce.dispatched.itemSockets,
                 selection: {},
                 context: expect.anything(),
@@ -392,12 +391,12 @@ describe("save() creates one entity", () => {
 
             // assert
             expect(createItems).toHaveBeenCalledBefore(createItemSockets);
-            expect(createItems).toHaveBeenCalledWith<Parameters<CreateEntitiesFn<ItemBlueprint>>>({
+            expect(createItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
             });
-            expect(createItemSockets).toHaveBeenCalledWith<Parameters<CreateEntitiesFn<ItemSocketBlueprint>>>({
+            expect(createItemSockets).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemSocketBlueprint>>>({
                 entities: windforce.dispatched.itemSockets,
                 selection: {},
                 context: expect.anything(),
@@ -469,12 +468,12 @@ describe("save() creates one entity", () => {
 
             // assert
             expect(saveItems).toHaveBeenCalledBefore(saveItemSockets);
-            expect(saveItems).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
+            expect(saveItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saveItemSockets).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemSocketBlueprint>>>({
+            expect(saveItemSockets).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemSocketBlueprint>>>({
                 entities: windforce.dispatched.itemSockets,
                 selection: {},
                 context: expect.anything(),
@@ -489,16 +488,18 @@ describe("save() creates one entity", () => {
             const saveItemSockets = repository.useRpg().useSaveItemSockets(createdAt, updatedAt);
 
             // act
-            const saved = (await workspace.in(ItemBlueprint).select({ sockets: true }).save([windforce.input], [])).getNext()[0];
+            const saved = (
+                await workspace.in(ItemBlueprint).select({ sockets: true }).save([windforce.input], [])
+            ).getNext()[0];
 
             // assert
             expect(saveItems).toHaveBeenCalledBefore(saveItemSockets);
-            expect(saveItems).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
+            expect(saveItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saveItemSockets).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemSocketBlueprint>>>({
+            expect(saveItemSockets).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemSocketBlueprint>>>({
                 entities: windforce.dispatched.itemSockets,
                 selection: {},
                 context: expect.anything(),
@@ -518,12 +519,12 @@ describe("save() creates one entity", () => {
 
             // assert
             expect(createItems).toHaveBeenCalledBefore(saveItemSockets);
-            expect(createItems).toHaveBeenCalledWith<Parameters<CreateEntitiesFn<ItemBlueprint>>>({
+            expect(createItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saveItemSockets).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemSocketBlueprint>>>({
+            expect(saveItemSockets).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemSocketBlueprint>>>({
                 entities: windforce.dispatched.itemSockets,
                 selection: {},
                 context: expect.anything(),
@@ -581,7 +582,7 @@ describe("save() creates one entity", () => {
         const saved = result.getNext();
 
         // assert
-        expect(saveItem).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
+        expect(saveItem).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
             entities: [windforcePassedToSave],
             selection: { sockets: true },
             context: expect.anything(),
@@ -649,7 +650,7 @@ describe("save() creates many entities", () => {
             const saved = result.getNext();
 
             // assert
-            expect(saveItems).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
+            expect(saveItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: windforce.dispatched,
                 selection: {},
                 context: expect.anything(),
@@ -667,7 +668,7 @@ describe("save() creates many entities", () => {
             const saved = result.getNext();
 
             // assert
-            expect(createItems).toHaveBeenCalledWith<Parameters<CreateEntitiesFn<ItemBlueprint>>>({
+            expect(createItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: windforce.dispatched,
                 selection: {},
                 context: expect.anything(),

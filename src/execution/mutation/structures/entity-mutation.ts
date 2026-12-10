@@ -12,22 +12,22 @@ export class EntityMutation {
     constructor(
         type: EntityMutationType,
         schema: EntitySchema,
-        entities: Entity[],
-        selection?: EntityRelationSelection,
-        previous?: Entity[],
+        selection: EntityRelationSelection,
+        next: readonly Entity[],
+        previous?: readonly Entity[],
     ) {
         this.#type = type;
         this.#schema = schema;
-        this.#entities = entities;
         this.#selection = selection;
+        this.#next = next;
         this.#previous = previous;
     }
 
     readonly #type: EntityMutationType;
     readonly #schema: EntitySchema;
     readonly #selection?: EntityRelationSelection;
-    #entities: Entity[];
-    #previous?: Entity[];
+    readonly #next: readonly Entity[];
+    readonly #previous?: readonly Entity[];
 
     getType(): EntityMutationType {
         return this.#type;
@@ -53,19 +53,11 @@ export class EntityMutation {
         return this.#selection;
     }
 
-    getEntities(): Entity[] {
-        return this.#entities;
+    getNextEntities(): readonly Entity[] {
+        return this.#next;
     }
 
-    getPrevious(): Entity[] {
-        return this.#previous ?? [];
-    }
-
-    setEntities(entities: Entity[]): void {
-        this.#entities = entities;
-    }
-
-    setPrevious(previous: Entity[]): void {
-        this.#previous = previous;
+    getPreviousEntities(): readonly Entity[] | undefined {
+        return this.#previous;
     }
 }

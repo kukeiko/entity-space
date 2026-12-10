@@ -8,8 +8,7 @@ import {
     selectionToString,
 } from "@entity-space/elements";
 import { EntityHydrator } from "./hydration/entity-hydrator";
-import { EntityMutatorType } from "./mutation/entity-mutator";
-import { EntityChangeDependency } from "./mutation/structures/entity-change-dependency";
+import { EntityMutatorType } from "./mutation/components/entity-mutator";
 
 const TAB_WIDTH = 4;
 const MAX_FULLY_PRINTED_ENTITIES = 3;
@@ -204,13 +203,6 @@ export class EntityQueryTracing {
             for (const entity of entities) {
                 builder.addLine(` - ${JSON.stringify(entity)}`, 1);
             }
-        });
-    }
-
-    writingDependency(dependency: EntityChangeDependency): void {
-        this.#log(builder => {
-            builder.addLine(`⚡ writing ${dependency.isOutbound() ? "outbound" : "inbound"} dependency:`);
-            builder.addLine(` - path: ${dependency.getPath().toString()}`, 1);
         });
     }
 

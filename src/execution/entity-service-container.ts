@@ -5,8 +5,7 @@ import { EntityCache } from "./cache/entity-cache";
 import { EntityQueryTracing } from "./entity-query-tracing";
 import { EntitySchemaScopedServiceContainer } from "./entity-schema-scoped-service-container";
 import { ExplicitEntityHydrator } from "./hydration/explicit-entity-hydrator";
-import { ExplicitEntityMutator as ExplicitEntityMutatorV4 } from "./mutation-v4/components/explicit-entity-mutator";
-import { ExplicitEntityMutator } from "./mutation/explicit-entity-mutator";
+import { ExplicitEntityMutator } from "./mutation/components/explicit-entity-mutator";
 import { EntitySource } from "./sourcing/entity-source";
 
 export class EntityServices {
@@ -15,7 +14,6 @@ export class EntityServices {
     readonly #sources = new Map<string, EntitySource[]>();
     readonly #explicitHydrators = new Map<string, ExplicitEntityHydrator[]>();
     readonly #mutators = new Map<string, ExplicitEntityMutator[]>();
-    readonly #mutatorsV4 = new Map<string, ExplicitEntityMutatorV4[]>();
     readonly #caches = new Map<unknown, EntityCache>();
     #catchAllLoader?: (query: EntityQuery) => Observable<Entity[]>;
 
@@ -53,10 +51,6 @@ export class EntityServices {
         return this.#mutators.get(schema.getName())?.slice() ?? [];
     }
 
-    getExplicitMutatorsV4For(schema: EntitySchema): readonly ExplicitEntityMutatorV4[] {
-        return this.#mutatorsV4.get(schema.getName())?.slice() ?? [];
-    }
-
     for<B extends Class[] | Class>(blueprint: B): EntitySchemaScopedServiceContainer<B> {
         const schema = this.#catalog.getSchemaByBlueprint(blueprint);
 
@@ -72,18 +66,7 @@ export class EntityServices {
             mutateMapEntry(this.#mutators, schema.getName(), mutators => mutators.push(mutator), []);
         };
 
-        const addMutatorV4 = (mutator: ExplicitEntityMutatorV4) => {
-            mutateMapEntry(this.#mutatorsV4, schema.getName(), mutators => mutators.push(mutator), []);
-        };
-
-        return new EntitySchemaScopedServiceContainer<B>(
-            this,
-            schema,
-            addSource,
-            addHydrator,
-            addMutator,
-            addMutatorV4,
-        );
+        return new EntitySchemaScopedServiceContainer<B>(this, schema, addSource, addHydrator, addMutator);
     }
 
     addComputedHydratorsFromSchemas(): void {

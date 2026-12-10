@@ -12,7 +12,7 @@ import {
 } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { EntityWorkspace } from "../../entity-workspace";
-import { DeleteEntitiesFn } from "../../mutation-v4/types/mutate-entity-fn.type";
+import { DeleteEntitiesFn } from "../../mutation/types/mutate-entity-fn.type";
 import { TestFacade, TestRepository } from "../../testing";
 
 describe("delete()", () => {

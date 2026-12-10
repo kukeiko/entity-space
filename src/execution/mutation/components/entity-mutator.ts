@@ -1,14 +1,6 @@
-import { Entity, EntityRelationSelection } from "@entity-space/elements";
 import { AcceptedEntityMutation } from "../structures/accepted-entity-mutation";
 import { EntityChangeType } from "../structures/entity-change";
-import { EntityMutationContext } from "../structures/entity-mutation-context";
 import { EntityChangeGraph } from "../structures/entity-change-graph";
-
-export type EntityMutationFn = (
-    entities: Entity[],
-    selection: EntityRelationSelection,
-    context: EntityMutationContext,
-) => Promise<Entity[]>;
 
 export interface EntityMutator {
     getType(): EntityMutatorType;

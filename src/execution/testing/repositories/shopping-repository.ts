@@ -2,7 +2,7 @@ import { EntityBlueprint } from "@entity-space/elements";
 import { Product, ProductBlueprint, WashingMachine, WashingMachineBlueprint } from "@entity-space/elements/testing";
 import { vi } from "vitest";
 import { EntityServiceContainer } from "../../entity-service-container";
-import { CreateEntityFn } from "../../mutation/entity-mutation-function.type";
+import { MutateEntityFn } from "../../mutation/types/mutate-entity-fn.type";
 import { InMemoryRepository } from "./in-memory-repository";
 
 type ShoppingEntities = {
@@ -34,7 +34,7 @@ export class ShoppingRepository extends InMemoryRepository<ShoppingEntities> {
     }
 
     useCreateProduct() {
-        const create = vi.fn<CreateEntityFn<ProductBlueprint>>(({ entity: product }) => {
+        const create = vi.fn<MutateEntityFn<ProductBlueprint>>(({ entity: product }) => {
             const nextId = this.nextId("products");
 
             const created: EntityBlueprint.Type<ProductBlueprint> = {
@@ -62,7 +62,7 @@ export class ShoppingRepository extends InMemoryRepository<ShoppingEntities> {
     }
 
     useCreateWashingMachine() {
-        const create = vi.fn<CreateEntityFn<WashingMachineBlueprint>>(({ entity: washingMachine }) => {
+        const create = vi.fn<MutateEntityFn<WashingMachineBlueprint>>(({ entity: washingMachine }) => {
             const created: EntityBlueprint.Type<WashingMachineBlueprint> = {
                 id: washingMachine.id,
                 maxLoadKg: washingMachine.maxLoadKg,

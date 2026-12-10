@@ -1,7 +1,7 @@
 import { File, FileBlueprint, Folder, FolderBlueprint } from "@entity-space/elements/testing";
 import { vi } from "vitest";
 import { EntityServiceContainer } from "../../entity-service-container";
-import { DeleteEntitiesFn, SaveEntitiesFn } from "../../mutation/entity-mutation-function.type";
+import { DeleteEntitiesFn, MutateEntitiesFn } from "../../mutation/types/mutate-entity-fn.type";
 import { InMemoryRepository } from "./in-memory-repository";
 
 type FileSystemEntities = {
@@ -25,7 +25,7 @@ export class FileSystemRepository extends InMemoryRepository<FileSystemEntities>
     }
 
     useSaveFolders() {
-        const save = vi.fn<SaveEntitiesFn<FolderBlueprint>>(({ entities }) => {
+        const save = vi.fn<MutateEntitiesFn<FolderBlueprint>>(({ entities }) => {
             entities = structuredClone(entities);
 
             for (const entity of entities) {
@@ -49,7 +49,7 @@ export class FileSystemRepository extends InMemoryRepository<FileSystemEntities>
     }
 
     useSaveFiles() {
-        const save = vi.fn<SaveEntitiesFn<FileBlueprint>>(({ entities }) => structuredClone(entities));
+        const save = vi.fn<MutateEntitiesFn<FileBlueprint>>(({ entities }) => structuredClone(entities));
         this.#services.for(FileBlueprint).addSaveMutator({ save });
 
         return save;

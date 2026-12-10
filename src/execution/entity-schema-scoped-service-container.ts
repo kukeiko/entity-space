@@ -21,22 +21,17 @@ import { Class, isDefined, MaybeAsync, unwrapMaybeAsync } from "@entity-space/ut
 import { EntityServiceContainer } from "./entity-service-container";
 import { HydrateEntitiesFn } from "./hydration/entity-hydrator";
 import { ExplicitEntityHydrator } from "./hydration/explicit-entity-hydrator";
-import { EntityMutationFn as EntityMutationFnV4 } from "./mutation-v4/components/entity-mutator";
-import { ExplicitEntityMutator as ExplicitEntityMutatorV4 } from "./mutation-v4/components/explicit-entity-mutator";
-import { MutateEntitiesFn } from "./mutation-v4/types/mutate-entity-fn.type";
+import { EntityMutatorType } from "./mutation/components/entity-mutator";
+import { ExplicitEntityMutator } from "./mutation/components/explicit-entity-mutator";
+import { EntityMutationContext } from "./mutation/structures/entity-mutation-context";
 import {
-    CreateEntitiesFn,
-    CreateEntityFn,
     DeleteEntitiesFn,
     DeleteEntityFn,
-    SaveEntitiesFn,
-    SaveEntityFn,
-    UpdateEntitiesFn,
-    UpdateEntityFn,
-} from "./mutation/entity-mutation-function.type";
-import { EntityMutationFn, EntityMutatorType } from "./mutation/entity-mutator";
-import { ExplicitEntityMutator } from "./mutation/explicit-entity-mutator";
-import { EntityMutationContext } from "./mutation/structures/entity-mutation-context";
+    EntityDeleteFn,
+    EntityMutationFn,
+    MutateEntitiesFn,
+    MutateEntityFn,
+} from "./mutation/types/mutate-entity-fn.type";
 import { EntitySource, LoadEntitiesFn } from "./sourcing/entity-source";
 
 export class EntitySchemaScopedServiceContainer<B> {
@@ -46,14 +41,12 @@ export class EntitySchemaScopedServiceContainer<B> {
         addSourceFn: (source: EntitySource) => void,
         addHydratorFn: (hydrator: ExplicitEntityHydrator) => void,
         addMutatorFn: (mutator: ExplicitEntityMutator) => void,
-        addMutatorV4Fn: (mutator: ExplicitEntityMutatorV4) => void,
     ) {
         this.#services = services;
         this.#schema = schema;
         this.#addSourceFn = addSourceFn;
         this.#addHydratorFn = addHydratorFn;
         this.#addMutatorFn = addMutatorFn;
-        this.#addMutatorV4Fn = addMutatorV4Fn;
     }
 
     readonly #services: EntityServiceContainer;
@@ -61,7 +54,6 @@ export class EntitySchemaScopedServiceContainer<B> {
     readonly #addSourceFn: (source: EntitySource) => void;
     readonly #addHydratorFn: (hydrator: ExplicitEntityHydrator) => void;
     readonly #addMutatorFn: (mutator: ExplicitEntityMutator) => void;
-    readonly #addMutatorV4Fn: (mutator: ExplicitEntityMutatorV4) => void;
 
     addSource<
         W extends WhereEntityShape<EntityBlueprint.Type<B>>,
@@ -161,7 +153,7 @@ export class EntitySchemaScopedServiceContainer<B> {
         select,
     }: {
         select?: S | PackedEntitySelection<EntityBlueprint.Type<B>>;
-        save: SaveEntityFn<B, S>;
+        save: MutateEntityFn<B, S>;
     }): this {
         const mutate: EntityMutationFn = (entities, selection, context) => {
             return this.#mutateEach(entities, context, entity =>
@@ -181,7 +173,7 @@ export class EntitySchemaScopedServiceContainer<B> {
         select,
     }: {
         select?: S | PackedEntitySelection<EntityBlueprint.Type<B>>;
-        save: SaveEntitiesFn<B, S>;
+        save: MutateEntitiesFn<B, S>;
     }): this {
         const mutate: EntityMutationFn = (entities, selection, context) => {
             return unwrapMaybeAsync(
@@ -196,32 +188,12 @@ export class EntitySchemaScopedServiceContainer<B> {
         return this.#addMutator(EntityMutatorType.Save, mutate, select);
     }
 
-    addSaveMutatorV4<S extends PackedEntitySelection<EntityBlueprint.Type<B>>>({
-        save,
-        select,
-    }: {
-        select?: S | PackedEntitySelection<EntityBlueprint.Type<B>>;
-        save: MutateEntitiesFn<B, S>;
-    }): this {
-        const mutate: EntityMutationFnV4 = (entities, selection, context) => {
-            return unwrapMaybeAsync(
-                save({
-                    entities: entities as EntityBlueprint.Type<B>[],
-                    selection: packEntitySelection(this.#schema, selection) as S,
-                    context,
-                }),
-            );
-        };
-
-        return this.#addMutatorV4(EntityMutatorType.Save, mutate, select);
-    }
-
     addCreateOneMutator<S extends PackedEntitySelection<EntityBlueprint.Type<B>>>({
         create,
         select,
     }: {
         select?: S | PackedEntitySelection<EntityBlueprint.Type<B>>;
-        create: CreateEntityFn<B, S>;
+        create: MutateEntityFn<B, S>;
     }): this {
         const mutate: EntityMutationFn = (entities, selection, context) => {
             return this.#mutateEach(entities, context, entity =>
@@ -241,7 +213,7 @@ export class EntitySchemaScopedServiceContainer<B> {
         select,
     }: {
         select?: S | PackedEntitySelection<EntityBlueprint.Type<B>>;
-        create: CreateEntitiesFn<B, S>;
+        create: MutateEntitiesFn<B, S>;
     }): this {
         const mutate: EntityMutationFn = (entities, selection, context) => {
             return unwrapMaybeAsync(
@@ -261,7 +233,7 @@ export class EntitySchemaScopedServiceContainer<B> {
         select,
     }: {
         select?: S | PackedEntitySelection<EntityBlueprint.Type<B>>;
-        update: UpdateEntityFn<B, S>;
+        update: MutateEntityFn<B, S>;
     }): this {
         const mutate: EntityMutationFn = (entities, selection, context) => {
             return this.#mutateEach(entities, context, entity =>
@@ -281,7 +253,7 @@ export class EntitySchemaScopedServiceContainer<B> {
         select,
     }: {
         select?: S | PackedEntitySelection<EntityBlueprint.Type<B>>;
-        update: UpdateEntitiesFn<B, S>;
+        update: MutateEntitiesFn<B, S>;
     }): this {
         const mutate: EntityMutationFn = (entities, selection, context) => {
             return unwrapMaybeAsync(
@@ -329,7 +301,7 @@ export class EntitySchemaScopedServiceContainer<B> {
         select?: S | PackedEntitySelection<EntityBlueprint.Type<B>>;
         delete: DeleteEntitiesFn<B, S>;
     }): this {
-        const mutate: EntityMutationFn = async (entities, selection, context) => {
+        const mutate: EntityDeleteFn = async (entities, selection, context) => {
             await unwrapMaybeAsync(
                 del({
                     entities: entities as EntityBlueprint.Type<B>[],
@@ -357,7 +329,7 @@ export class EntitySchemaScopedServiceContainer<B> {
                 try {
                     return await unwrapMaybeAsync(mutateOne(entity));
                 } catch (error) {
-                    context.fail(entity, error);
+                    // context.fail(entity, error);
                     return undefined;
                 }
             }),
@@ -366,20 +338,14 @@ export class EntitySchemaScopedServiceContainer<B> {
         return mutated.filter(isDefined) as Entity[];
     }
 
-    #addMutator(type: EntityMutatorType, mutate: EntityMutationFn, selection?: PackedEntitySelection): this {
+    #addMutator(
+        type: EntityMutatorType,
+        mutate: EntityMutationFn | EntityDeleteFn,
+        selection?: PackedEntitySelection,
+    ): this {
         const relationSelection = toRelationSelection(this.#schema, unpackSelection(this.#schema, selection ?? {}));
         const mutator = new ExplicitEntityMutator(type, this.#schema, mutate, relationSelection);
         this.#addMutatorFn(mutator);
-
-        this.#addMutatorV4(type, mutate as any, selection);
-
-        return this;
-    }
-
-    #addMutatorV4(type: EntityMutatorType, mutate: EntityMutationFnV4, selection?: PackedEntitySelection): this {
-        const relationSelection = toRelationSelection(this.#schema, unpackSelection(this.#schema, selection ?? {}));
-        const mutator = new ExplicitEntityMutatorV4(type, this.#schema, mutate, relationSelection);
-        this.#addMutatorV4Fn(mutator);
 
         return this;
     }

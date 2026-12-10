@@ -1,7 +1,7 @@
 import { Artist, ArtistBlueprint, Song, SongBlueprint } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { EntityWorkspace } from "../../entity-workspace";
-import { CreateEntityFn } from "../../mutation/entity-mutation-function.type";
+import { MutateEntityFn } from "../../mutation/types/mutate-entity-fn.type";
 import { TestFacade, TestRepository } from "../../testing";
 import { createMetadata } from "../../testing/create-metadata.fn";
 
@@ -67,12 +67,12 @@ describe("mutate duplicates", () => {
         expect(createSong).toHaveBeenCalledAfter(createArtist);
         expect(createSong).toHaveBeenCalledTimes(2);
         expect(createArtist).toHaveBeenCalledTimes(1);
-        expect(createSong).toHaveBeenCalledWith<Parameters<CreateEntityFn<SongBlueprint>>>({
+        expect(createSong).toHaveBeenCalledWith<Parameters<MutateEntityFn<SongBlueprint>>>({
             selection: {},
             entity: { ...dispatchedSongA },
             context: expect.anything(),
         });
-        expect(createSong).toHaveBeenCalledWith<Parameters<CreateEntityFn<SongBlueprint>>>({
+        expect(createSong).toHaveBeenCalledWith<Parameters<MutateEntityFn<SongBlueprint>>>({
             selection: {},
             entity: { ...dispatchedSongB },
             context: expect.anything(),

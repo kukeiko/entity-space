@@ -1,7 +1,7 @@
 import { Product, ProductBlueprint, WashingMachine, WashingMachineBlueprint } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { EntityWorkspace } from "../../entity-workspace";
-import { CreateEntityFn } from "../../mutation/entity-mutation-function.type";
+import { MutateEntityFn } from "../../mutation/types/mutate-entity-fn.type";
 import { TestFacade, TestRepository } from "../../testing";
 
 describe("mutate one-to-one", () => {
@@ -49,12 +49,12 @@ describe("mutate one-to-one", () => {
         expect(createProduct).toHaveBeenCalledTimes(1);
         expect(createWashingMachine).toHaveBeenCalledTimes(1);
         expect(createProduct).toHaveBeenCalledBefore(createWashingMachine);
-        expect(createProduct).toHaveBeenCalledWith<Parameters<CreateEntityFn<ProductBlueprint>>>({
+        expect(createProduct).toHaveBeenCalledWith<Parameters<MutateEntityFn<ProductBlueprint>>>({
             selection: {},
             entity: { name: "HydroSpin 2000", price: 699, id: expect.anything() },
             context: expect.anything(),
         });
-        expect(createWashingMachine).toHaveBeenCalledWith<Parameters<CreateEntityFn<WashingMachineBlueprint>>>({
+        expect(createWashingMachine).toHaveBeenCalledWith<Parameters<MutateEntityFn<WashingMachineBlueprint>>>({
             selection: {},
             entity: { id: 1, maxLoadKg: 64 },
             context: expect.anything(),
@@ -95,12 +95,12 @@ describe("mutate one-to-one", () => {
         expect(createProduct).toHaveBeenCalledBefore(createWashingMachine);
         expect(createProduct).toHaveBeenCalledTimes(1);
         expect(createWashingMachine).toHaveBeenCalledTimes(1);
-        expect(createProduct).toHaveBeenCalledWith<Parameters<CreateEntityFn<ProductBlueprint>>>({
+        expect(createProduct).toHaveBeenCalledWith<Parameters<MutateEntityFn<ProductBlueprint>>>({
             selection: {},
             entity: { name: "HydroSpin 2000", price: 699, id: expect.anything() },
             context: expect.anything(),
         });
-        expect(createWashingMachine).toHaveBeenCalledWith<Parameters<CreateEntityFn<WashingMachineBlueprint>>>({
+        expect(createWashingMachine).toHaveBeenCalledWith<Parameters<MutateEntityFn<WashingMachineBlueprint>>>({
             selection: {},
             entity: { id: 1, maxLoadKg: 64 },
             context: expect.anything(),

@@ -8,12 +8,8 @@ import {
 } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { EntityWorkspace } from "../../entity-workspace";
-import {
-    CreateEntitiesFn,
-    DeleteEntitiesFn,
-    SaveEntitiesFn,
-    UpdateEntitiesFn,
-} from "../../mutation/entity-mutation-function.type";
+
+import { DeleteEntitiesFn, MutateEntitiesFn } from "../../mutation/types/mutate-entity-fn.type";
 import { TestFacade, TestRepository } from "../../testing";
 
 describe("save() updates one entity", () => {
@@ -80,7 +76,7 @@ describe("save() updates one entity", () => {
             const saved = result.getNext();
 
             // assert
-            expect(saveItems).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
+            expect(saveItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched],
                 selection: {},
                 context: expect.anything(),
@@ -98,7 +94,7 @@ describe("save() updates one entity", () => {
             const saved = result.getNext();
 
             // assert
-            expect(updateItems).toHaveBeenCalledWith<Parameters<UpdateEntitiesFn<ItemBlueprint>>>({
+            expect(updateItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched],
                 selection: {},
                 context: expect.anything(),
@@ -167,12 +163,12 @@ describe("save() updates one entity", () => {
 
             // assert
             expect(saveItemTypes).toHaveBeenCalledBefore(saveItems);
-            expect(saveItemTypes).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemTypeBlueprint>>>({
+            expect(saveItemTypes).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemTypeBlueprint>>>({
                 entities: [windforce.dispatched.itemType],
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saveItems).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
+            expect(saveItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
@@ -192,12 +188,12 @@ describe("save() updates one entity", () => {
 
             // assert
             expect(createItemTypes).toHaveBeenCalledBefore(updateItems);
-            expect(createItemTypes).toHaveBeenCalledWith<Parameters<CreateEntitiesFn<ItemTypeBlueprint>>>({
+            expect(createItemTypes).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemTypeBlueprint>>>({
                 entities: [windforce.dispatched.itemType],
                 selection: {},
                 context: expect.anything(),
             });
-            expect(updateItems).toHaveBeenCalledWith<Parameters<UpdateEntitiesFn<ItemBlueprint>>>({
+            expect(updateItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
@@ -266,12 +262,12 @@ describe("save() updates one entity", () => {
 
             // assert
             expect(saveItemTypes).toHaveBeenCalledBefore(saveItems);
-            expect(saveItemTypes).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemTypeBlueprint>>>({
+            expect(saveItemTypes).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemTypeBlueprint>>>({
                 entities: [windforce.dispatched.itemType],
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saveItems).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
+            expect(saveItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
@@ -291,12 +287,12 @@ describe("save() updates one entity", () => {
 
             // assert
             expect(updateItemTypes).toHaveBeenCalledBefore(updateItems);
-            expect(updateItemTypes).toHaveBeenCalledWith<Parameters<UpdateEntitiesFn<ItemTypeBlueprint>>>({
+            expect(updateItemTypes).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemTypeBlueprint>>>({
                 entities: [windforce.dispatched.itemType],
                 selection: {},
                 context: expect.anything(),
             });
-            expect(updateItems).toHaveBeenCalledWith<Parameters<UpdateEntitiesFn<ItemBlueprint>>>({
+            expect(updateItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
@@ -373,12 +369,12 @@ describe("save() updates one entity", () => {
 
             // assert
             expect(saveItems).toHaveBeenCalledBefore(saveItemSockets);
-            expect(saveItems).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
+            expect(saveItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saveItemSockets).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemSocketBlueprint>>>({
+            expect(saveItemSockets).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemSocketBlueprint>>>({
                 entities: windforce.dispatched.itemSockets,
                 selection: {},
                 context: expect.anything(),
@@ -398,12 +394,12 @@ describe("save() updates one entity", () => {
 
             // assert
             expect(updateItems).toHaveBeenCalledBefore(createItemSockets);
-            expect(updateItems).toHaveBeenCalledWith<Parameters<UpdateEntitiesFn<ItemBlueprint>>>({
+            expect(updateItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
             });
-            expect(createItemSockets).toHaveBeenCalledWith<Parameters<CreateEntitiesFn<ItemSocketBlueprint>>>({
+            expect(createItemSockets).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemSocketBlueprint>>>({
                 entities: windforce.dispatched.itemSockets,
                 selection: {},
                 context: expect.anything(),
@@ -480,12 +476,12 @@ describe("save() updates one entity", () => {
 
             // assert-
             expect(saveItems).toHaveBeenCalledBefore(saveItemSockets);
-            expect(saveItems).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
+            expect(saveItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saveItemSockets).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemSocketBlueprint>>>({
+            expect(saveItemSockets).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemSocketBlueprint>>>({
                 entities: windforce.dispatched.itemSockets,
                 selection: {},
                 context: expect.anything(),
@@ -505,12 +501,12 @@ describe("save() updates one entity", () => {
 
             // assert
             expect(createItems).toHaveBeenCalledBefore(updateItemSockets);
-            expect(createItems).toHaveBeenCalledWith<Parameters<CreateEntitiesFn<ItemBlueprint>>>({
+            expect(createItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
             });
-            expect(updateItemSockets).toHaveBeenCalledWith<Parameters<UpdateEntitiesFn<ItemSocketBlueprint>>>({
+            expect(updateItemSockets).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemSocketBlueprint>>>({
                 entities: windforce.dispatched.itemSockets,
                 selection: {},
                 context: expect.anything(),
@@ -618,7 +614,7 @@ describe("save() updates one entity", () => {
             const saved = result.getNext();
 
             // assert
-            expect(saveItems).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
+            expect(saveItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [
                     {
                         ...windforce.dispatched.item,
@@ -660,7 +656,7 @@ describe("save() updates one entity", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saveItems).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
+            expect(saveItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),
@@ -688,7 +684,7 @@ describe("save() updates one entity", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(updateItems).toHaveBeenCalledWith<Parameters<UpdateEntitiesFn<ItemBlueprint>>>({
+            expect(updateItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforce.dispatched.item],
                 selection: {},
                 context: expect.anything(),

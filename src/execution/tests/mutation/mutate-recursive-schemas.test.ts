@@ -9,7 +9,7 @@ import {
 } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { EntityWorkspace } from "../../entity-workspace";
-import { DeleteEntitiesFn, SaveEntitiesFn } from "../../mutation/entity-mutation-function.type";
+import { DeleteEntitiesFn, MutateEntitiesFn } from "../../mutation/types/mutate-entity-fn.type";
 import { TestFacade, TestRepository } from "../../testing";
 import { createMetadata, createMetadata_V2 } from "../../testing/create-metadata.fn";
 
@@ -97,7 +97,7 @@ describe("mutate recursive schemas", () => {
 
             expect(saveTrees).toHaveBeenCalledTimes(1);
             expect(saveTrees).toHaveBeenCalledAfter(saveUsers);
-            expect(saveTrees).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<TreeBlueprint>>>({
+            expect(saveTrees).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<TreeBlueprint>>>({
                 entities: [
                     {
                         id: -2,
@@ -141,7 +141,7 @@ describe("mutate recursive schemas", () => {
         {
             // User
             expect(saveUsers).toHaveBeenCalledTimes(1);
-            expect(saveUsers).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<UserBlueprint>>>({
+            expect(saveUsers).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<UserBlueprint>>>({
                 entities: [
                     {
                         id: -7,
@@ -215,7 +215,7 @@ describe("mutate recursive schemas", () => {
 
         {
             // Folders
-            expect(saveFolders).toHaveBeenNthCalledWith<Parameters<SaveEntitiesFn<FolderBlueprint>>>(1, {
+            expect(saveFolders).toHaveBeenNthCalledWith<Parameters<MutateEntitiesFn<FolderBlueprint>>>(1, {
                 entities: [
                     {
                         id: -4,
@@ -227,7 +227,7 @@ describe("mutate recursive schemas", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saveFolders).toHaveBeenNthCalledWith<Parameters<SaveEntitiesFn<FolderBlueprint>>>(2, {
+            expect(saveFolders).toHaveBeenNthCalledWith<Parameters<MutateEntitiesFn<FolderBlueprint>>>(2, {
                 entities: [
                     {
                         id: -2,
@@ -239,7 +239,7 @@ describe("mutate recursive schemas", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saveFolders).toHaveBeenNthCalledWith<Parameters<SaveEntitiesFn<FolderBlueprint>>>(3, {
+            expect(saveFolders).toHaveBeenNthCalledWith<Parameters<MutateEntitiesFn<FolderBlueprint>>>(3, {
                 entities: [
                     {
                         id: -6,
@@ -257,7 +257,7 @@ describe("mutate recursive schemas", () => {
             // File
             expect(saveFiles).toHaveBeenCalledAfter(saveFolders);
             expect(saveFiles).toHaveBeenCalledTimes(1);
-            expect(saveFiles).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<FileBlueprint>>>({
+            expect(saveFiles).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<FileBlueprint>>>({
                 entities: [
                     {
                         id: -8,
@@ -276,7 +276,7 @@ describe("mutate recursive schemas", () => {
             expect(saveUsers).toHaveBeenCalledBefore(saveFolders);
             expect(saveUsers).toHaveBeenCalledBefore(saveFiles);
             expect(saveUsers).toHaveBeenCalledTimes(1);
-            expect(saveUsers).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<UserBlueprint>>>({
+            expect(saveUsers).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<UserBlueprint>>>({
                 entities: [
                     {
                         id: -9,

@@ -2,7 +2,8 @@ import { EntityRelationSelection, EntitySchema, intersectRelationSelection } fro
 import { AcceptedEntityMutation } from "../structures/accepted-entity-mutation";
 import { EntityChangeType } from "../structures/entity-change";
 import { EntityChangeGraph } from "../structures/entity-change-graph";
-import { EntityMutationFn, EntityMutator, EntityMutatorType } from "./entity-mutator";
+import { EntityMutationFn } from "../types/mutate-entity-fn.type";
+import { EntityMutator, EntityMutatorType } from "./entity-mutator";
 
 export class ExplicitEntityMutator implements EntityMutator {
     constructor(
@@ -51,8 +52,12 @@ export class ExplicitEntityMutator implements EntityMutator {
             return undefined;
         }
 
-        return new AcceptedEntityMutation(this.#schema, selection, changeGraph, acceptedBy, (entities, selection, context) =>
-            this.#mutateFn(entities, selection, context),
+        return new AcceptedEntityMutation(
+            this.#schema,
+            selection,
+            changeGraph,
+            acceptedBy,
+            (entities, selection, context) => this.#mutateFn(entities, selection, context),
         );
     }
 }

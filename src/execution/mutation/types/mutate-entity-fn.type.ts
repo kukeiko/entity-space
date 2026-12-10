@@ -1,4 +1,4 @@
-import { EntityBlueprint } from "@entity-space/elements";
+import { Entity, EntityBlueprint, EntityRelationSelection } from "@entity-space/elements";
 import { MaybeAsync } from "@entity-space/utils";
 import { EntityMutationContext } from "../structures/entity-mutation-context";
 
@@ -25,3 +25,15 @@ export type DeleteEntitiesFn<B, S = {}> = (args: {
     selection: S;
     context: EntityMutationContext;
 }) => MaybeAsync<void>;
+
+export type EntityMutationFn = (
+    entities: Entity[],
+    selection: EntityRelationSelection,
+    context: EntityMutationContext,
+) => Promise<Entity[]>;
+
+export type EntityDeleteFn = (
+    entities: Entity[],
+    selection: EntityRelationSelection,
+    context: EntityMutationContext,
+) => Promise<Entity[]>;

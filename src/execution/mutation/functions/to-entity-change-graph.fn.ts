@@ -7,12 +7,12 @@ import {
     relationEntries,
     toEntityPairs,
 } from "@entity-space/elements";
-import { isEntityUpdateEqual } from "../../mutation/functions/is-entity-update-equal.fn";
 import { EntityChange, EntityChangeType } from "../structures/entity-change";
 import { EntityChangeGraph } from "../structures/entity-change-graph";
 import { createEntityChangeNode, EntityChangeNode } from "../structures/entity-change-node";
 import { EntityMutation } from "../structures/entity-mutation";
 import { EntityMutationContext } from "../structures/entity-mutation-context";
+import { isEntityUpdateEqual } from "./is-entity-update-equal.fn";
 
 function addInboundDeletions(context: EntityMutationContext, parent: EntityChangeNode, parentEntity: Entity): void {
     const schema = parent.getSchema();

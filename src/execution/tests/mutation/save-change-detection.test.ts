@@ -1,7 +1,7 @@
 import { Item, ItemBlueprint } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { EntityWorkspace } from "../../entity-workspace";
-import { UpdateEntitiesFn } from "../../mutation/entity-mutation-function.type";
+import { MutateEntitiesFn } from "../../mutation/types/mutate-entity-fn.type";
 import { TestFacade, TestRepository } from "../../testing";
 
 describe("save() change detection", () => {
@@ -54,7 +54,7 @@ describe("save() change detection", () => {
             await workspace.in(ItemBlueprint).save(windforceChanged, windforceOriginal);
 
             // assert
-            expect(updateItems).toHaveBeenCalledWith<Parameters<UpdateEntitiesFn<ItemBlueprint>>>({
+            expect(updateItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforcePassedToUpdate],
                 selection: {},
                 context: expect.anything(),
@@ -95,7 +95,7 @@ describe("save() change detection", () => {
             await workspace.in(ItemBlueprint).save(windforceChanged, windforceOriginal);
 
             // assert
-            expect(updateItems).toHaveBeenCalledWith<Parameters<UpdateEntitiesFn<ItemBlueprint>>>({
+            expect(updateItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforcePassedToUpdate],
                 selection: {},
                 context: expect.anything(),
@@ -136,7 +136,7 @@ describe("save() change detection", () => {
             await workspace.in(ItemBlueprint).save(windforceChanged, windforceOriginal);
 
             // assert
-            expect(updateItems).toHaveBeenCalledWith<Parameters<UpdateEntitiesFn<ItemBlueprint>>>({
+            expect(updateItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [windforcePassedToUpdate],
                 selection: {},
                 context: expect.anything(),

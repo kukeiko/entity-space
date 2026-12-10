@@ -2,7 +2,7 @@ import { User, UserBlueprint, UserRequest, UserRequestBlueprint } from "@entity-
 import { vi } from "vitest";
 import { EntityServiceContainer } from "../../entity-service-container";
 import { HydrateEntitiesFn } from "../../hydration/entity-hydrator";
-import { DeleteEntitiesFn, SaveEntitiesFn } from "../../mutation/entity-mutation-function.type";
+import { DeleteEntitiesFn, MutateEntitiesFn } from "../../mutation/types/mutate-entity-fn.type";
 import { LoadEntitiesSort } from "../../sourcing/entity-source";
 import { InMemoryRepository } from "./in-memory-repository";
 
@@ -97,7 +97,7 @@ export class CommonRepository extends InMemoryRepository<CommonEntities> {
     }
 
     useSaveUsers() {
-        const save = vi.fn<SaveEntitiesFn<UserBlueprint>>(({ entities }) => {
+        const save = vi.fn<MutateEntitiesFn<UserBlueprint>>(({ entities }) => {
             entities = structuredClone(entities);
 
             for (const entity of entities) {

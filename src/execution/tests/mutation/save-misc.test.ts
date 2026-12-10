@@ -8,7 +8,7 @@ import {
 } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { EntityWorkspace } from "../../entity-workspace";
-import { CreateEntitiesFn, DeleteEntitiesFn, UpdateEntitiesFn } from "../../mutation/entity-mutation-function.type";
+import { DeleteEntitiesFn, MutateEntitiesFn } from "../../mutation/types/mutate-entity-fn.type";
 import { TestFacade, TestRepository } from "../../testing";
 
 describe("save()", () => {
@@ -208,7 +208,7 @@ describe("save()", () => {
         // Item
         {
             expect(createItems).toHaveBeenCalledTimes(2);
-            expect(createItems).toHaveBeenCalledWith<Parameters<CreateEntitiesFn<ItemBlueprint>>>({
+            expect(createItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [
                     {
                         createdAt: "",
@@ -226,7 +226,7 @@ describe("save()", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(createItems).toHaveBeenCalledWith<Parameters<CreateEntitiesFn<ItemBlueprint>>>({
+            expect(createItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [
                     {
                         createdAt: "",
@@ -245,7 +245,7 @@ describe("save()", () => {
                 context: expect.anything(),
             });
             expect(updateItems).toHaveBeenCalledTimes(1);
-            expect(updateItems).toHaveBeenCalledWith<Parameters<UpdateEntitiesFn<ItemBlueprint>>>({
+            expect(updateItems).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemBlueprint>>>({
                 entities: [
                     {
                         id: 2,
@@ -266,7 +266,7 @@ describe("save()", () => {
         // ItemSocket
         {
             expect(createItemSockets).toHaveBeenCalledTimes(1);
-            expect(createItemSockets).toHaveBeenCalledWith<Parameters<CreateEntitiesFn<ItemSocketBlueprint>>>({
+            expect(createItemSockets).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemSocketBlueprint>>>({
                 entities: [
                     {
                         assignId: 2,
@@ -281,7 +281,7 @@ describe("save()", () => {
                 context: expect.anything(),
             });
             expect(updateItemSockets).toHaveBeenCalledTimes(1);
-            expect(updateItemSockets).toHaveBeenCalledWith<Parameters<UpdateEntitiesFn<ItemSocketBlueprint>>>({
+            expect(updateItemSockets).toHaveBeenCalledWith<Parameters<MutateEntitiesFn<ItemSocketBlueprint>>>({
                 entities: [
                     {
                         id: 3,
@@ -308,7 +308,7 @@ describe("save()", () => {
         {
             expect(createItemAttributeTypes).toHaveBeenCalledTimes(2);
             expect(createItemAttributeTypes).toHaveBeenCalledWith<
-                Parameters<CreateEntitiesFn<ItemAttributeTypeBlueprint>>
+                Parameters<MutateEntitiesFn<ItemAttributeTypeBlueprint>>
             >({
                 entities: [
                     {
@@ -330,7 +330,7 @@ describe("save()", () => {
                 context: expect.anything(),
             });
             expect(createItemAttributeTypes).toHaveBeenCalledWith<
-                Parameters<CreateEntitiesFn<ItemAttributeTypeBlueprint>>
+                Parameters<MutateEntitiesFn<ItemAttributeTypeBlueprint>>
             >({
                 entities: [
                     {
@@ -346,7 +346,7 @@ describe("save()", () => {
             });
             expect(updateItemAttributeTypes).toHaveBeenCalledTimes(1);
             expect(updateItemAttributeTypes).toHaveBeenCalledWith<
-                Parameters<UpdateEntitiesFn<ItemAttributeTypeBlueprint>>
+                Parameters<MutateEntitiesFn<ItemAttributeTypeBlueprint>>
             >({
                 entities: [
                     {

@@ -9,7 +9,7 @@ import {
 } from "@entity-space/elements/testing";
 import { vi } from "vitest";
 import { EntityServiceContainer } from "../../entity-service-container";
-import { CreateEntityFn } from "../../mutation/entity-mutation-function.type";
+import { MutateEntityFn } from "../../mutation/types/mutate-entity-fn.type";
 import { InMemoryRepository } from "./in-memory-repository";
 
 type GameObjectEntities = {
@@ -96,7 +96,7 @@ export class GameObjectRepository extends InMemoryRepository<GameObjectEntities>
     }
 
     useCreateScene() {
-        const create = vi.fn<CreateEntityFn<SceneBlueprint>>(({ entity }) => {
+        const create = vi.fn<MutateEntityFn<SceneBlueprint>>(({ entity }) => {
             const nextId = this.nextId("scenes");
 
             const created: EntityBlueprint.Type<SceneBlueprint> = {
@@ -115,7 +115,7 @@ export class GameObjectRepository extends InMemoryRepository<GameObjectEntities>
     }
 
     useCreateGameObject() {
-        const create = vi.fn<CreateEntityFn<GameObjectBlueprint>>(({ entity }) => {
+        const create = vi.fn<MutateEntityFn<GameObjectBlueprint>>(({ entity }) => {
             const nextId = this.nextId("gameObjects");
 
             const created: EntityBlueprint.Type<GameObjectBlueprint> = {
@@ -134,7 +134,7 @@ export class GameObjectRepository extends InMemoryRepository<GameObjectEntities>
     }
 
     useCreateFaction() {
-        const create = vi.fn<CreateEntityFn<FactionBlueprint>>(({ entity }) => {
+        const create = vi.fn<MutateEntityFn<FactionBlueprint>>(({ entity }) => {
             const nextId = this.nextId("gameObjects");
 
             const created: EntityBlueprint.Type<FactionBlueprint> = {
@@ -153,7 +153,7 @@ export class GameObjectRepository extends InMemoryRepository<GameObjectEntities>
     }
 
     useCreateResource() {
-        const create = vi.fn<CreateEntityFn<ResourceBlueprint>>(({ entity }) => {
+        const create = vi.fn<MutateEntityFn<ResourceBlueprint>>(({ entity }) => {
             const nextId = this.nextId("gameObjects");
 
             const created: EntityBlueprint.Type<ResourceBlueprint> = {

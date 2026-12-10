@@ -19,7 +19,7 @@ import { groupBy, uniqBy } from "lodash";
 import { vi } from "vitest";
 import { EntityServiceContainer } from "../../entity-service-container";
 import { HydrateEntitiesFn } from "../../hydration/entity-hydrator";
-import { CreateEntityFn, DeleteEntityFn, UpdateEntityFn } from "../../mutation/entity-mutation-function.type";
+import { DeleteEntityFn, MutateEntityFn } from "../../mutation/types/mutate-entity-fn.type";
 import { InMemoryRepository } from "./in-memory-repository";
 
 type MusicEntities = {
@@ -382,7 +382,7 @@ export class MusicRepository extends InMemoryRepository<MusicEntities, "tags" | 
     }
 
     useCreateArtist() {
-        const create = vi.fn<CreateEntityFn<ArtistBlueprint>>(({ entity: artist }) => {
+        const create = vi.fn<MutateEntityFn<ArtistBlueprint>>(({ entity: artist }) => {
             const nextId = this.nextId("artists");
 
             const created: EntityBlueprint.Type<ArtistBlueprint> = {
@@ -403,7 +403,7 @@ export class MusicRepository extends InMemoryRepository<MusicEntities, "tags" | 
     }
 
     useUpdateArtist() {
-        const update = vi.fn<UpdateEntityFn<ArtistBlueprint>>(({ entity }) => structuredClone(entity));
+        const update = vi.fn<MutateEntityFn<ArtistBlueprint>>(({ entity }) => structuredClone(entity));
         this.#services.for(ArtistBlueprint).addUpdateOneMutator({ update });
 
         return update;
@@ -435,7 +435,7 @@ export class MusicRepository extends InMemoryRepository<MusicEntities, "tags" | 
     }
 
     useUpdateAlbum() {
-        const update = vi.fn<UpdateEntityFn<AlbumBlueprint>>(({ entity }) => structuredClone(entity));
+        const update = vi.fn<MutateEntityFn<AlbumBlueprint>>(({ entity }) => structuredClone(entity));
         this.#services.for(AlbumBlueprint).addUpdateOneMutator({ update });
 
         return update;
@@ -526,7 +526,7 @@ export class MusicRepository extends InMemoryRepository<MusicEntities, "tags" | 
     }
 
     useCreateSong() {
-        const create = vi.fn<CreateEntityFn<SongBlueprint>>(({ entity: song }) => {
+        const create = vi.fn<MutateEntityFn<SongBlueprint>>(({ entity: song }) => {
             const nextId = this.nextId("songs");
 
             const created: EntityBlueprint.Type<SongBlueprint> = {
@@ -551,7 +551,7 @@ export class MusicRepository extends InMemoryRepository<MusicEntities, "tags" | 
     }
 
     useUpdateSong() {
-        const update = vi.fn<UpdateEntityFn<SongBlueprint>>(({ entity }) => structuredClone(entity));
+        const update = vi.fn<MutateEntityFn<SongBlueprint>>(({ entity }) => structuredClone(entity));
         this.#services.for(SongBlueprint).addUpdateOneMutator({ update });
 
         return update;
@@ -586,7 +586,7 @@ export class MusicRepository extends InMemoryRepository<MusicEntities, "tags" | 
     }
 
     useCreateSongTag() {
-        const create = vi.fn<CreateEntityFn<SongTagBlueprint>>(({ entity: songTag }) => {
+        const create = vi.fn<MutateEntityFn<SongTagBlueprint>>(({ entity: songTag }) => {
             const created: EntityBlueprint.Type<SongTagBlueprint> = {
                 songId: songTag.songId!, // [todo] ❌ type assertion
                 tagId: songTag.tagId!, // [todo] ❌ type assertion

@@ -1,7 +1,9 @@
 import { AcceptedEntityMutation } from "../structures/accepted-entity-mutation";
+import { EntityChangeGraph } from "../structures/entity-change-graph";
 
 export function sortAcceptedMutationsByDependency(
     acceptedMutations: readonly AcceptedEntityMutation[],
+    mutatedEntities: EntityChangeGraph,
 ): AcceptedEntityMutation[] {
     const graph = new Map<AcceptedEntityMutation, AcceptedEntityMutation[]>();
     const inDegree = new Map<AcceptedEntityMutation, number>();
@@ -12,10 +14,18 @@ export function sortAcceptedMutationsByDependency(
     }
 
     for (const acceptedMutation of acceptedMutations) {
-        for (const dependency of acceptedMutations.filter(
-            mutation => mutation !== acceptedMutation && mutation.isDependencyOf(acceptedMutation),
-        )) {
-            graph.get(dependency)!.push(acceptedMutation);
+        for (const dependency of mutatedEntities.getMutatorDependencies(acceptedMutation.getMutator())) {
+            if (dependency === acceptedMutation.getMutator()) {
+                continue;
+            }
+
+            const dependentOn = acceptedMutations.find(candidate => candidate.getMutator() === dependency);
+
+            if (dependentOn === undefined) {
+                continue;
+            }
+
+            graph.get(dependentOn)!.push(acceptedMutation);
             inDegree.set(acceptedMutation, inDegree.get(acceptedMutation)! + 1);
         }
     }

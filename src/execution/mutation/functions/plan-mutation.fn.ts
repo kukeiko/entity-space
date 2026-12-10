@@ -43,7 +43,7 @@ export function planMutation(
     // get all mutators
     // [todo] ❌ those of type "save" have higher priority
     const mutators: EntityMutator[] = [
-        ...services.getExplicitMutatorsV4For(mutation.getSchema()),
+        ...services.getExplicitMutatorsFor(mutation.getSchema()),
         ...generatePathedMutators(services, mutation.getSchema(), mutation.getSelection() ?? {}),
     ];
 

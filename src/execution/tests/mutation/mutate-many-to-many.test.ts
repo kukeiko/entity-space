@@ -1,7 +1,7 @@
 import { Song, SongBlueprint, SongTag, SongTagBlueprint } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { EntityWorkspace } from "../../entity-workspace";
-import { CreateEntityFn } from "../../mutation/entity-mutation-function.type";
+import { MutateEntityFn } from "../../mutation/types/mutate-entity-fn.type";
 import { TestFacade, TestRepository } from "../../testing";
 import { createMetadata } from "../../testing/create-metadata.fn";
 
@@ -59,17 +59,17 @@ describe("mutate many-to-many", () => {
         expect(createSongTag).toHaveBeenCalledAfter(createSong);
         expect(createSong).toHaveBeenCalledTimes(1);
         expect(createSongTag).toHaveBeenCalledTimes(2);
-        expect(createSong).toHaveBeenCalledWith<Parameters<CreateEntityFn<SongBlueprint>>>({
+        expect(createSong).toHaveBeenCalledWith<Parameters<MutateEntityFn<SongBlueprint>>>({
             selection: {},
             entity: { ...song, id: expect.anything(), songTags: undefined },
             context: expect.anything(),
         });
-        expect(createSongTag).toHaveBeenCalledWith<Parameters<CreateEntityFn<SongTagBlueprint>>>({
+        expect(createSongTag).toHaveBeenCalledWith<Parameters<MutateEntityFn<SongTagBlueprint>>>({
             selection: {},
             entity: { songId: 1, tagId: "upbeat" },
             context: expect.anything(),
         });
-        expect(createSongTag).toHaveBeenCalledWith<Parameters<CreateEntityFn<SongTagBlueprint>>>({
+        expect(createSongTag).toHaveBeenCalledWith<Parameters<MutateEntityFn<SongTagBlueprint>>>({
             selection: {},
             entity: { songId: 1, tagId: "trippy" },
             context: expect.anything(),
@@ -121,7 +121,7 @@ describe("mutate many-to-many", () => {
         expect(createSongTag).toHaveBeenCalledAfter(createSong);
         expect(createSong).toHaveBeenCalledTimes(1);
         expect(createSongTag).toHaveBeenCalledTimes(2);
-        expect(createSong).toHaveBeenCalledWith<Parameters<CreateEntityFn<SongBlueprint>>>({
+        expect(createSong).toHaveBeenCalledWith<Parameters<MutateEntityFn<SongBlueprint>>>({
             selection: {},
             entity: {
                 id: expect.anything(),
@@ -135,12 +135,12 @@ describe("mutate many-to-many", () => {
             },
             context: expect.anything(),
         });
-        expect(createSongTag).toHaveBeenCalledWith<Parameters<CreateEntityFn<SongTagBlueprint>>>({
+        expect(createSongTag).toHaveBeenCalledWith<Parameters<MutateEntityFn<SongTagBlueprint>>>({
             selection: {},
             entity: { songId: 1, tagId: "upbeat" },
             context: expect.anything(),
         });
-        expect(createSongTag).toHaveBeenCalledWith<Parameters<CreateEntityFn<SongTagBlueprint>>>({
+        expect(createSongTag).toHaveBeenCalledWith<Parameters<MutateEntityFn<SongTagBlueprint>>>({
             selection: {},
             entity: { songId: 1, tagId: "trippy" },
             context: expect.anything(),

@@ -1,7 +1,7 @@
 import { Item, ItemBlueprint, ItemSocket, ItemSocketBlueprint } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { EntityWorkspace } from "../../entity-workspace";
-import { DeleteEntitiesFn } from "../../mutation/entity-mutation-function.type";
+import { DeleteEntitiesFn } from "../../mutation/types/mutate-entity-fn.type";
 import { TestFacade, TestRepository } from "../../testing";
 
 describe("sync() deletes one entity", () => {
@@ -131,10 +131,7 @@ describe("sync() deletes one entity", () => {
             const deleteItemSockets = repository.useRpg().useDeleteItemSockets();
 
             // act
-            const result = await workspace
-                .in(ItemBlueprint)
-                .select({ sockets: true })
-                .sync([], [windforce.input]);
+            const result = await workspace.in(ItemBlueprint).select({ sockets: true }).sync([], [windforce.input]);
             const synced = result.getNext();
 
             // assert

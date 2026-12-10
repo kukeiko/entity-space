@@ -11,7 +11,7 @@ import {
 } from "@entity-space/elements/testing";
 import { vi } from "vitest";
 import { EntityServiceContainer } from "../../entity-service-container";
-import { CreateEntitiesFn, SaveEntitiesFn, UpdateEntitiesFn } from "../../mutation/entity-mutation-function.type";
+import { MutateEntitiesFn } from "../../mutation/types/mutate-entity-fn.type";
 import { InMemoryRepository } from "./in-memory-repository";
 
 type RpgEntities = {
@@ -30,7 +30,7 @@ export class RpgRepository extends InMemoryRepository<RpgEntities> {
     readonly #services: EntityServiceContainer;
 
     useSaveItems(createdAt: string, updatedAt: string, includeSockets = false) {
-        const saveItems = vi.fn(({ entities }: Parameters<SaveEntitiesFn<ItemBlueprint, {}>>[0]) => {
+        const saveItems = vi.fn(({ entities }: Parameters<MutateEntitiesFn<ItemBlueprint, {}>>[0]) => {
             const items = structuredClone(entities) as Item[];
 
             for (const item of items) {
@@ -129,7 +129,7 @@ export class RpgRepository extends InMemoryRepository<RpgEntities> {
     }
 
     useSaveItemTypes() {
-        const saveItemTypes = vi.fn(({ entities }: Parameters<SaveEntitiesFn<ItemTypeBlueprint, {}>>[0]) => {
+        const saveItemTypes = vi.fn(({ entities }: Parameters<MutateEntitiesFn<ItemTypeBlueprint, {}>>[0]) => {
             const itemTypes = structuredClone(entities) as ItemType[];
 
             for (const itemType of itemTypes) {
@@ -149,7 +149,7 @@ export class RpgRepository extends InMemoryRepository<RpgEntities> {
     }
 
     useCreateItemTypes() {
-        const createItemTypes = vi.fn(({ entities }: Parameters<CreateEntitiesFn<ItemTypeBlueprint, {}>>[0]) => {
+        const createItemTypes = vi.fn(({ entities }: Parameters<MutateEntitiesFn<ItemTypeBlueprint, {}>>[0]) => {
             const itemTypes = structuredClone(entities);
 
             for (const itemType of itemTypes) {
@@ -166,7 +166,7 @@ export class RpgRepository extends InMemoryRepository<RpgEntities> {
     }
 
     useUpdateItemTypes() {
-        const updateItemTypes = vi.fn(({ entities }: Parameters<UpdateEntitiesFn<ItemTypeBlueprint, {}>>[0]) => {
+        const updateItemTypes = vi.fn(({ entities }: Parameters<MutateEntitiesFn<ItemTypeBlueprint, {}>>[0]) => {
             const items = structuredClone(entities);
             return items as ItemType[];
         });
@@ -189,7 +189,7 @@ export class RpgRepository extends InMemoryRepository<RpgEntities> {
     }
 
     useSaveItemSockets(createdAt: string, updatedAt: string) {
-        const saveItemSockets = vi.fn(({ entities }: Parameters<SaveEntitiesFn<ItemSocketBlueprint, {}>>[0]) => {
+        const saveItemSockets = vi.fn(({ entities }: Parameters<MutateEntitiesFn<ItemSocketBlueprint, {}>>[0]) => {
             const itemSockets = structuredClone(entities) as ItemSocket[];
 
             for (const itemSocket of itemSockets) {

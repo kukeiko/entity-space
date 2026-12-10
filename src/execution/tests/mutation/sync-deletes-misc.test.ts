@@ -1,7 +1,7 @@
 import { Album, AlbumBlueprint, Song, SongBlueprint } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { EntityWorkspace } from "../../entity-workspace";
-import { DeleteEntityFn, UpdateEntityFn } from "../../mutation/entity-mutation-function.type";
+import { DeleteEntityFn, MutateEntityFn } from "../../mutation/types/mutate-entity-fn.type";
 import { TestFacade, TestRepository } from "../../testing";
 
 describe("sync()", () => {
@@ -53,7 +53,7 @@ describe("sync()", () => {
         // assert
         expect(deleteAlbum).toHaveBeenCalledTimes(1);
         expect(deleteAlbum).toHaveBeenCalledAfter(deleteSong);
-        expect(updateSong).toHaveBeenCalledWith<Parameters<UpdateEntityFn<SongBlueprint>>>({
+        expect(updateSong).toHaveBeenCalledWith<Parameters<MutateEntityFn<SongBlueprint>>>({
             entity: { ...updatedSong },
             selection: {},
             context: expect.anything(),

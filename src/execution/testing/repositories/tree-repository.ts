@@ -1,7 +1,7 @@
 import { Tree, TreeBlueprint, User } from "@entity-space/elements/testing";
 import { vi } from "vitest";
 import { EntityServiceContainer } from "../../entity-service-container";
-import { DeleteEntitiesFn, SaveEntitiesFn } from "../../mutation/entity-mutation-function.type";
+import { DeleteEntitiesFn, MutateEntitiesFn } from "../../mutation/types/mutate-entity-fn.type";
 import { InMemoryRepository } from "./in-memory-repository";
 
 type TreeEntities = {
@@ -51,7 +51,7 @@ export class TreeRepository extends InMemoryRepository<TreeEntities> {
     }
 
     useSaveTrees() {
-        const save = vi.fn<SaveEntitiesFn<TreeBlueprint>>(({ entities }) => {
+        const save = vi.fn<MutateEntitiesFn<TreeBlueprint>>(({ entities }) => {
             entities = structuredClone(entities);
 
             for (const entity of entities) {
