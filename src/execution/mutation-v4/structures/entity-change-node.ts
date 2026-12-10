@@ -145,7 +145,9 @@ export class EntityChangeNode {
     acceptChanges(mutator: EntityMutator, types: EntityChangeType[], selection: EntityRelationSelection): boolean {
         let didAccept = false;
 
-        if (this.#change && this.#change.isType(types)) {
+        // a change can be shared by multiple nodes (same entity occurring multiple times), and must only be
+        // accepted by one mutator
+        if (this.#change && !this.#change.isAccepted() && this.#change.isType(types)) {
             this.#change.accept(mutator);
             didAccept = true;
         }
@@ -167,65 +169,48 @@ export class EntityChangeNode {
         return didAccept;
     }
 
-    getMutatorDependencies(mutator: EntityMutator): EntityMutator[] {
-        if (this.#change === undefined) {
-            return this.getAllRelated().flatMap(relatedMutatedEntity =>
-                relatedMutatedEntity.getMutatorDependencies(mutator),
-            );
-        }
+    /**
+     * @param inheritedAcceptedBy for embedded nodes: the mutator that accepted the change of the entity this one
+     * is embedded in, since embedded entities are mutated as part of their parent.
+     */
+    getMutatorDependencies(mutator: EntityMutator, inheritedAcceptedBy?: EntityMutator): EntityMutator[] {
+        const mutators: EntityMutator[] = [];
+        const selfAcceptedBy = this.#change?.getAcceptedBy() ?? inheritedAcceptedBy;
 
-        const selfAcceptedBy = this.#change.getAcceptedBy();
+        for (const [relationName, relatedChangeNodes] of Object.entries(this.#relatedChanges)) {
+            const relation = this.#schema.getRelation(relationName);
 
-        if (selfAcceptedBy === undefined) {
-            return this.getAllRelated().flatMap(relatedMutatedEntity =>
-                relatedMutatedEntity.getMutatorDependencies(mutator),
-            );
-        } else if (mutator === selfAcceptedBy) {
-            const mutators: EntityMutator[] = [];
+            for (const relatedChangeNode of relatedChangeNodes) {
+                const relatedChange = relatedChangeNode.getChange();
+                const relatedAcceptedBy = relatedChange?.getAcceptedBy();
 
-            for (const [relationName, relatedMutatedEntities] of Object.entries(this.#relatedChanges)) {
-                const relation = this.#schema.getRelation(relationName);
-
-                for (const relatedMutatedEntity of relatedMutatedEntities) {
-                    const relatedChange = relatedMutatedEntity.getChange();
-                    const relatedChangeAcceptedBy = relatedChange?.getAcceptedBy();
-
-                    if (relation.isEmbedded() || relatedChange === undefined || relatedChangeAcceptedBy === mutator) {
-                        mutators.push(...relatedMutatedEntity.getMutatorDependencies(mutator));
-                    } else if (relatedChangeAcceptedBy !== undefined && relatedChangeAcceptedBy !== mutator) {
-                        if (relation.isOutbound() || (relation.isInbound() && relatedChange.isDelete())) {
-                            mutators.push(relatedChangeAcceptedBy);
-                        }
-                    }
-                }
-            }
-
-            return mutators;
-        } else {
-            const mutators: EntityMutator[] = [];
-
-            for (const [relationName, relatedMutatedEntities] of Object.entries(this.#relatedChanges)) {
-                const relation = this.#schema.getRelation(relationName);
-
-                for (const relatedMutatedEntity of relatedMutatedEntities) {
-                    const relatedChange = relatedMutatedEntity.getChange();
-                    const relatedChangeAcceptedBy = relatedChange?.getAcceptedBy();
-
+                if (
+                    !relation.isEmbedded() &&
+                    relatedChange !== undefined &&
+                    selfAcceptedBy !== undefined &&
+                    relatedAcceptedBy !== undefined &&
+                    selfAcceptedBy !== relatedAcceptedBy
+                ) {
                     if (
-                        relation.isEmbedded() ||
-                        relatedChange === undefined ||
-                        relatedChangeAcceptedBy === selfAcceptedBy
+                        mutator === selfAcceptedBy &&
+                        (relation.isOutbound() || (relation.isInbound() && relatedChange.isDelete()))
                     ) {
-                        mutators.push(...relatedMutatedEntity.getMutatorDependencies(mutator));
-                    } else if (relatedChangeAcceptedBy === mutator) {
-                        if (relation.isInbound() && !relatedChange.isDelete()) {
-                            mutators.push(selfAcceptedBy);
-                        }
+                        mutators.push(relatedAcceptedBy);
+                    } else if (mutator === relatedAcceptedBy && relation.isInbound() && !relatedChange.isDelete()) {
+                        mutators.push(selfAcceptedBy);
                     }
                 }
-            }
 
-            return mutators;
+                // always descend so that dependencies of the mutator deeper in the graph are found
+                mutators.push(
+                    ...relatedChangeNode.getMutatorDependencies(
+                        mutator,
+                        relation.isEmbedded() ? selfAcceptedBy : undefined,
+                    ),
+                );
+            }
         }
+
+        return mutators;
     }
 }

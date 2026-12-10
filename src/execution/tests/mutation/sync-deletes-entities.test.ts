@@ -49,7 +49,8 @@ describe("sync() deletes one entity", () => {
             const deleteItems = repository.useRpg().useDeleteItems();
 
             // act
-            const synced = await workspace.in(ItemBlueprint).sync_deleteMe([], [windforce.input]);
+            const result = await workspace.in(ItemBlueprint).sync([], [windforce.input]);
+            const synced = result.getNext();
 
             // assert
             expect(deleteItems).toHaveBeenCalledWith<Parameters<DeleteEntitiesFn<ItemBlueprint>>>({
@@ -57,7 +58,7 @@ describe("sync() deletes one entity", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(synced).toEqual([windforce.output, windforce.output]);
+            expect(synced).toEqual(windforce.output);
         });
     });
 
@@ -130,10 +131,11 @@ describe("sync() deletes one entity", () => {
             const deleteItemSockets = repository.useRpg().useDeleteItemSockets();
 
             // act
-            const synced = await workspace
+            const result = await workspace
                 .in(ItemBlueprint)
                 .select({ sockets: true })
-                .sync_deleteMe([], [windforce.input]);
+                .sync([], [windforce.input]);
+            const synced = result.getNext();
 
             // assert
             // [todo] ❌ add to AI instructions that any test checking if a spy was called before another,
@@ -151,7 +153,7 @@ describe("sync() deletes one entity", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(synced).toEqual([windforce.output, windforce.output]);
+            expect(synced).toEqual(windforce.output);
         });
     });
 });

@@ -1,4 +1,12 @@
-import { Entity, entityToId, isNewEntity, relationEntries, toEntityPairs } from "@entity-space/elements";
+import {
+    Entity,
+    EntityRelationSelection,
+    EntitySchema,
+    entityToId,
+    isNewEntity,
+    relationEntries,
+    toEntityPairs,
+} from "@entity-space/elements";
 import { isEntityUpdateEqual } from "../../mutation/functions/is-entity-update-equal.fn";
 import { EntityChange, EntityChangeType } from "../structures/entity-change";
 import { EntityChangeGraph } from "../structures/entity-change-graph";
@@ -26,11 +34,6 @@ function addInboundDeletions(context: EntityMutationContext, parent: EntityChang
                 const mutatedEntity = new EntityChangeNode(relatedSchema, relatedSelection, entityId, change);
                 parent.addRelated(relation, mutatedEntity);
                 addInboundDeletions(context, mutatedEntity, relatedEntity);
-            } else if (relation.isEmbedded()) {
-                // [todo] ❌ comment back in once we have a failing test, see delete-misc.test
-                // const mutatedEntity = new EntityChangeNode(relatedSchema, relatedSelection, entityId, change);
-                // parent.addRelated(relation, mutatedEntity);
-                // addInboundDeletions(context, mutatedEntity, relatedEntity);
             }
         }
     }
@@ -57,9 +60,39 @@ function getRootDeletions(mutation: EntityMutation, context: EntityMutationConte
     return rootDeletions;
 }
 
+type SaveChanges = Map<Entity, EntityChange | undefined>;
+
+function createSaveChangeNode(
+    changes: SaveChanges,
+    schema: EntitySchema,
+    selection: EntityRelationSelection,
+    entity: Entity,
+    previousEntity?: Entity,
+): EntityChangeNode {
+    const entityId = entityToId(schema, entity);
+
+    // the same entity can occur multiple times in the graph: all occurrences share the same change so that
+    // dependencies between mutators are found regardless of which occurrence the change ends up being accepted on.
+    if (!changes.has(entity)) {
+        let changeType: EntityChangeType | undefined;
+
+        if (isNewEntity(schema, entity)) {
+            changeType = EntityChangeType.Create;
+        } else if (previousEntity === undefined) {
+            changeType = EntityChangeType.Update;
+        } else if (!isEntityUpdateEqual(schema, entity, previousEntity)) {
+            changeType = EntityChangeType.Update;
+        }
+
+        changes.set(entity, changeType === undefined ? undefined : new EntityChange(changeType, schema, entityId));
+    }
+
+    return new EntityChangeNode(schema, selection, entityId, changes.get(entity));
+}
+
 function addRelatedSaves(
     context: EntityMutationContext,
-    visited: Set<Entity>,
+    changes: SaveChanges,
     parent: EntityChangeNode,
     parentEntity: Entity,
     previousParentEntity?: Entity,
@@ -94,29 +127,16 @@ function addRelatedSaves(
 
         if (relation.isJoined()) {
             for (const relatedEntity of relatedEntities) {
-                let changeType: EntityChangeType | undefined;
                 const previousEntity = context.getPreviousCache().get(relatedSchema, relatedEntity, relatedSelection);
-
-                if (!visited.has(relatedEntity)) {
-                    visited.add(relatedEntity);
-
-                    if (isNewEntity(relatedSchema, relatedEntity)) {
-                        changeType = EntityChangeType.Create;
-                    } else if (previousEntity === undefined) {
-                        changeType = EntityChangeType.Update;
-                    } else if (!isEntityUpdateEqual(relatedSchema, relatedEntity, previousEntity)) {
-                        changeType = EntityChangeType.Update;
-                    }
-                }
-
-                const entityChangeNode = createEntityChangeNode(
+                const entityChangeNode = createSaveChangeNode(
+                    changes,
                     relatedSchema,
                     relatedSelection,
                     relatedEntity,
-                    changeType,
+                    previousEntity,
                 );
                 parent.addRelated(relation, entityChangeNode);
-                addRelatedSaves(context, visited, entityChangeNode, relatedEntity);
+                addRelatedSaves(context, changes, entityChangeNode, relatedEntity);
             }
         } else if (relation.isEmbedded()) {
             const previousRelatedEntities =
@@ -125,24 +145,34 @@ function addRelatedSaves(
 
             // [todo] ❌ find removed previous embedded entities
             for (const [relatedEntity, previousRelatedEntity] of pairs) {
-                let changeType: EntityChangeType | undefined;
+                // embedded entities of an entity occurring multiple times are also shared (see createSaveChangeNode)
+                if (!changes.has(relatedEntity)) {
+                    let changeType: EntityChangeType | undefined;
 
-                if (isNewParent) {
-                    changeType = EntityChangeType.Create;
-                } else if (previousRelatedEntity === undefined) {
-                    changeType = EntityChangeType.Update;
-                } else if (!isEntityUpdateEqual(relatedSchema, relatedEntity, previousRelatedEntity)) {
-                    changeType = EntityChangeType.Update;
+                    if (isNewParent) {
+                        changeType = EntityChangeType.Create;
+                    } else if (previousRelatedEntity === undefined) {
+                        changeType = EntityChangeType.Update;
+                    } else if (!isEntityUpdateEqual(relatedSchema, relatedEntity, previousRelatedEntity)) {
+                        changeType = EntityChangeType.Update;
+                    }
+
+                    changes.set(
+                        relatedEntity,
+                        changeType === undefined
+                            ? undefined
+                            : new EntityChange(changeType, relatedSchema, entityToId(relatedSchema, relatedEntity)),
+                    );
                 }
 
-                const entityChangeNode = createEntityChangeNode(
+                const entityChangeNode = new EntityChangeNode(
                     relatedSchema,
                     relatedSelection,
-                    relatedEntity,
-                    changeType,
+                    entityToId(relatedSchema, relatedEntity),
+                    changes.get(relatedEntity),
                 );
                 parent.addRelated(relation, entityChangeNode);
-                addRelatedSaves(context, visited, entityChangeNode, relatedEntity);
+                addRelatedSaves(context, changes, entityChangeNode, relatedEntity);
             }
         }
     }
@@ -151,7 +181,7 @@ function addRelatedSaves(
 function getRootSaves(
     mutation: EntityMutation,
     context: EntityMutationContext,
-    visited: Set<Entity>,
+    changes: SaveChanges,
 ): EntityChangeNode[] {
     if (!(mutation.isSave() || mutation.isSync())) {
         return [];
@@ -162,32 +192,17 @@ function getRootSaves(
 
     return mutation.getNextEntities().map(savedEntity => {
         const previousEntity = context.getPreviousCache().get(schema, savedEntity, selection);
-        let changeType: EntityChangeType | undefined;
-
-        if (!visited.has(savedEntity)) {
-            visited.add(savedEntity);
-
-            if (isNewEntity(schema, savedEntity)) {
-                changeType = EntityChangeType.Create;
-            } else if (previousEntity === undefined) {
-                changeType = EntityChangeType.Update;
-            } else if (!isEntityUpdateEqual(schema, savedEntity, previousEntity)) {
-                changeType = EntityChangeType.Update;
-            }
-        }
-
-        const entityChangeNode = createEntityChangeNode(schema, selection, savedEntity, changeType);
-        addRelatedSaves(context, visited, entityChangeNode, savedEntity, previousEntity);
+        const entityChangeNode = createSaveChangeNode(changes, schema, selection, savedEntity, previousEntity);
+        addRelatedSaves(context, changes, entityChangeNode, savedEntity, previousEntity);
 
         return entityChangeNode;
     });
 }
 
 export function toEntityChangeGraph(mutation: EntityMutation, context: EntityMutationContext): EntityChangeGraph {
-    const visited = new Set<Entity>();
+    const changes: SaveChanges = new Map();
     const rootDeletes = getRootDeletions(mutation, context);
-    // [todo] ❌ what about duplicates?
-    const rootSaves = getRootSaves(mutation, context, visited);
+    const rootSaves = getRootSaves(mutation, context, changes);
 
     // [todo] ❌ trim empty
     return new EntityChangeGraph(mutation.getSchema(), mutation.getSelection() ?? {}, [...rootDeletes, ...rootSaves]);

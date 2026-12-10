@@ -15,7 +15,16 @@ export function sortAcceptedMutationsByDependency(
 
     for (const acceptedMutation of acceptedMutations) {
         for (const dependency of mutatedEntities.getMutatorDependencies(acceptedMutation.getMutator())) {
-            const dependentOn = acceptedMutations.find(candidate => candidate.getMutator() === dependency)!;
+            if (dependency === acceptedMutation.getMutator()) {
+                continue;
+            }
+
+            const dependentOn = acceptedMutations.find(candidate => candidate.getMutator() === dependency);
+
+            if (dependentOn === undefined) {
+                continue;
+            }
+
             graph.get(dependentOn)!.push(acceptedMutation);
             inDegree.set(acceptedMutation, inDegree.get(acceptedMutation)! + 1);
         }

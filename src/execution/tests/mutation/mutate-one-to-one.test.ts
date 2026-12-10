@@ -41,10 +41,11 @@ describe("mutate one-to-one", () => {
         const createWashingMachine = repository.useShopping().useCreateWashingMachine();
 
         // act
-        const actual = await workspace.in(WashingMachineBlueprint).select({ product: true }).save(washingMachine);
+        const result = await workspace.in(WashingMachineBlueprint).select({ product: true }).save(washingMachine);
+        const actual = result.getNext();
 
         // assert
-        expect(actual[0]).toEqual(expected);
+        expect(actual).toEqual(expected);
         expect(createProduct).toHaveBeenCalledTimes(1);
         expect(createWashingMachine).toHaveBeenCalledTimes(1);
         expect(createProduct).toHaveBeenCalledBefore(createWashingMachine);
@@ -86,10 +87,11 @@ describe("mutate one-to-one", () => {
         const createWashingMachine = repository.useShopping().useCreateWashingMachine();
 
         // act
-        const actual = await workspace.in(ProductBlueprint).select({ washingMachine: true }).save(product);
+        const result = await workspace.in(ProductBlueprint).select({ washingMachine: true }).save(product);
+        const actual = result.getNext();
 
         // assert
-        expect(actual[0]).toEqual(expected);
+        expect(actual).toEqual(expected);
         expect(createProduct).toHaveBeenCalledBefore(createWashingMachine);
         expect(createProduct).toHaveBeenCalledTimes(1);
         expect(createWashingMachine).toHaveBeenCalledTimes(1);

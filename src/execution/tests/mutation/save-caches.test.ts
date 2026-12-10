@@ -21,7 +21,7 @@ describe("save() can cache entities", () => {
         const loadArtistByIdAndNamespace = repository.useMusic().useLoadArtistsByIdAndNamespace();
 
         // act
-        const [next] = await workspace.in(ArtistBlueprint).cache(true).save(sunnexo);
+        const next = (await workspace.in(ArtistBlueprint).cache(true).save(sunnexo)).getNext();
 
         await workspace.from(ArtistBlueprint).where({ id: next.id, namespace: next.namespace }).cache(true).getOne();
 
@@ -36,7 +36,7 @@ describe("save() can cache entities", () => {
         const loadArtistByIdAndNamespace = repository.useMusic().useLoadArtistsByIdAndNamespace();
 
         // act
-        const [next] = await workspace.in(ArtistBlueprint).cache(true).save(sunnexo);
+        const next = (await workspace.in(ArtistBlueprint).cache(true).save(sunnexo)).getNext();
 
         await workspace.from(ArtistBlueprint).where({ id: next.id, namespace: next.namespace }).cache(true).getOne();
 

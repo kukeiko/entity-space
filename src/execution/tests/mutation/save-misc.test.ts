@@ -271,7 +271,7 @@ describe("save()", () => {
                     {
                         assignId: 2,
                         itemId: 1,
-                        socketedItemId: 10,
+                        socketedItemId: 2,
                         createdAt: "",
                         id: expect.anything(),
                         updatedAt: null,

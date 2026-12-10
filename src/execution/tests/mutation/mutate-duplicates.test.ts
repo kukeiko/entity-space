@@ -26,11 +26,13 @@ describe("mutate duplicates", () => {
         const deleteArtist = repository.useMusic().useDeleteArtist();
 
         // act
-        const [next, previous] = await workspace.in(ArtistBlueprint).delete(artists);
+        const result = await workspace.in(ArtistBlueprint).delete(artists);
+        const next = result.getNext();
+        const previous = result.getPrevious();
 
         // assert
-        expect(next).toEqual(undefined);
-        expect(previous).toEqual(undefined);
+        expect(next).toEqual([]);
+        expect(previous).toEqual([]);
         expect(deleteArtist).toHaveBeenCalledTimes(1);
     });
 
@@ -53,7 +55,8 @@ describe("mutate duplicates", () => {
         const createArtist = repository.useMusic().useCreateArtist();
 
         // act
-        const actual = await workspace.in(SongBlueprint).select({ artist: true }).save(songs);
+        const result = await workspace.in(SongBlueprint).select({ artist: true }).save(songs);
+        const actual = result.getNext();
 
         // assert
         expect(actual).toMatchObject([

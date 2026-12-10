@@ -32,8 +32,6 @@ function upsertCreated(
         }
 
         if (schema.hasId() && isNewEntity(schema, dispatchedEntity)) {
-            // [todo] ❌ store temporaryId w/ createdId in context (or cache) so EntityWorkspace can make correct query
-            // for returning entities to the user.
             cache.upsertCreated(schema, dispatchedEntity, returnedEntity);
         }
 

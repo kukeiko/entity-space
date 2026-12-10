@@ -32,22 +32,16 @@ export class EntityMutationBuilder<B, S extends PackedEntitySelection<EntityBlue
     constructor(
         schema: EntitySchema,
         createChangeset: CreateEntityChangesetFn,
-        mutateV4: (mutation: EntityMutation, options: EntityMutationOptions) => Promise<Entity[]>,
-        mutateV5: (
-            mutation: EntityMutation,
-            options: EntityMutationOptions,
-        ) => Promise<ExecutedEntityMutation<Entity[]>>,
+        mutate: (mutation: EntityMutation, options: EntityMutationOptions) => Promise<ExecutedEntityMutation<Entity[]>>,
     ) {
         this.#schema = schema;
         this.#createChangeset = createChangeset;
-        this.#mutateV4 = mutateV4;
-        this.#mutateV5 = mutateV5;
+        this.#mutateFn = mutate;
     }
 
     readonly #schema: EntitySchema;
     readonly #createChangeset: CreateEntityChangesetFn;
-    readonly #mutateV4: (mutation: EntityMutation, options: EntityMutationOptions) => Promise<Entity[]>;
-    readonly #mutateV5: (
+    readonly #mutateFn: (
         mutation: EntityMutation,
         options: EntityMutationOptions,
     ) => Promise<ExecutedEntityMutation<Entity[]>>;
@@ -66,43 +60,42 @@ export class EntityMutationBuilder<B, S extends PackedEntitySelection<EntityBlue
         return this;
     }
 
-    saveV5(
-        next: SelectEntity<EntityBlueprint.Type<B>, S>,
-        previous?: SelectEntity<EntityBlueprint.Type<B>, S>,
-    ): Promise<ExecutedEntityMutation<SelectEntity<EntityBlueprint.Type<B>, S>>>;
-    saveV5(
-        next: SelectEntity<EntityBlueprint.Type<B>, S>[],
-        previous?: SelectEntity<EntityBlueprint.Type<B>, S>[],
-    ): Promise<ExecutedEntityMutation<SelectEntity<EntityBlueprint.Type<B>, S>[]>>;
-    saveV5(
-        entities: SelectEntity<EntityBlueprint.Type<B>, S> | SelectEntity<EntityBlueprint.Type<B>, S>[],
-        previous?: SelectEntity<EntityBlueprint.Type<B>, S> | SelectEntity<EntityBlueprint.Type<B>, S>[],
-    ): Promise<
-        ExecutedEntityMutation<SelectEntity<EntityBlueprint.Type<B>, S> | SelectEntity<EntityBlueprint.Type<B>, S>[]>
-    > {
-        return this.#doMutateV5(EntityMutationTypeV4.Save, entities, previous) as Promise<
-            ExecutedEntityMutation<
-                SelectEntity<EntityBlueprint.Type<B>, S> | SelectEntity<EntityBlueprint.Type<B>, S>[]
-            >
-        >;
-    }
-
     save(
-        entities: EntityBlueprint.Type<B>[] | EntityBlueprint.Type<B>,
-        previous?: EntityBlueprint.Type<B>[] | EntityBlueprint.Type<B>,
-    ): Promise<EntityBlueprint.Type<B>[]> {
-        return this.#mutate(EntityMutationTypeV4.Save, toArray(entities), previous ? toArray(previous) : []);
+        next: EntityBlueprint.Type<B>,
+        previous?: EntityBlueprint.Type<B>,
+    ): Promise<ExecutedEntityMutation<SelectEntity<EntityBlueprint.Type<B>, S>>>;
+    save(
+        next: EntityBlueprint.Type<B>[],
+        previous?: EntityBlueprint.Type<B>[],
+    ): Promise<ExecutedEntityMutation<SelectEntity<EntityBlueprint.Type<B>, S>[]>>;
+    save(
+        next: EntityBlueprint.Type<B> | EntityBlueprint.Type<B>[],
+        previous?: EntityBlueprint.Type<B> | EntityBlueprint.Type<B>[],
+    ): Promise<ExecutedEntityMutation<any>> {
+        return this.#mutate(EntityMutationTypeV4.Save, !Array.isArray(next), next, previous);
     }
 
     sync(
-        entities: EntityBlueprint.Type<B>[] | EntityBlueprint.Type<B>,
-        previous?: EntityBlueprint.Type<B>[] | EntityBlueprint.Type<B>,
-    ): Promise<EntityBlueprint.Type<B>[]> {
-        return this.#mutate(EntityMutationTypeV4.Sync, toArray(entities), previous ? toArray(previous) : []);
+        next: EntityBlueprint.Type<B>,
+        previous?: EntityBlueprint.Type<B>,
+    ): Promise<ExecutedEntityMutation<SelectEntity<EntityBlueprint.Type<B>, S>>>;
+    sync(
+        next: EntityBlueprint.Type<B>[],
+        previous?: EntityBlueprint.Type<B>[],
+    ): Promise<ExecutedEntityMutation<SelectEntity<EntityBlueprint.Type<B>, S>[]>>;
+    sync(
+        next: EntityBlueprint.Type<B> | EntityBlueprint.Type<B>[],
+        previous?: EntityBlueprint.Type<B> | EntityBlueprint.Type<B>[],
+    ): Promise<ExecutedEntityMutation<any>> {
+        return this.#mutate(EntityMutationTypeV4.Sync, !Array.isArray(next), next, previous);
     }
 
-    delete(entities: EntityBlueprint.Type<B>[] | EntityBlueprint.Type<B>): Promise<EntityBlueprint.Type<B>[]> {
-        return this.#mutate(EntityMutationTypeV4.Delete, [], toArray(entities));
+    delete(
+        entity: EntityBlueprint.Type<B>,
+    ): Promise<ExecutedEntityMutation<SelectEntity<EntityBlueprint.Type<B>, S> | undefined>>;
+    delete(entities: EntityBlueprint.Type<B>[]): Promise<ExecutedEntityMutation<SelectEntity<EntityBlueprint.Type<B>, S>[]>>;
+    delete(entities: EntityBlueprint.Type<B> | EntityBlueprint.Type<B>[]): Promise<ExecutedEntityMutation<any>> {
+        return this.#mutate(EntityMutationTypeV4.Delete, !Array.isArray(entities), [], entities);
     }
 
     /**
@@ -230,51 +223,35 @@ export class EntityMutationBuilder<B, S extends PackedEntitySelection<EntityBlue
         };
     }
 
-    #mutate(
+    async #mutate(
         type: EntityMutationType,
-        next: EntityBlueprint.Type<B>[],
-        previous?: EntityBlueprint.Type<B>[],
-    ): Promise<EntityBlueprint.Type<B>[]> {
-        const selection = toRelationSelection(this.#schema, unpackSelection(this.#schema, this.#selection));
-        next = Array.isArray(next) ? next : [next];
-        previous = previous === undefined ? undefined : Array.isArray(previous) ? previous : [previous];
-
-        next = structuredClone(next);
-        previous = structuredClone(previous);
-
-        assignTemporaryIds(this.#schema, next, selection);
-        writeRelationJoins(this.#schema, next, selection);
-
-        const mutation = new EntityMutation(type, this.#schema, selection, next, previous);
-
-        return this.#mutateV4(mutation, this.#toMutationOptions()) as Promise<EntityBlueprint.Type<B>[]>;
-    }
-
-    async #doMutateV5(
-        type: EntityMutationType,
+        isSingle: boolean,
         next: Entity | Entity[],
         previous?: Entity | Entity[],
-    ): Promise<ExecutedEntityMutation<Entity | Entity[]>> {
+    ): Promise<ExecutedEntityMutation<Entity | Entity[] | undefined>> {
         const selection = toRelationSelection(this.#schema, unpackSelection(this.#schema, this.#selection));
-        let isSingle = !Array.isArray(next);
         let nextEntities = Array.isArray(next) ? next : [next];
         let previousEntities = previous === undefined ? undefined : Array.isArray(previous) ? previous : [previous];
 
         nextEntities = structuredClone(nextEntities);
         previousEntities = structuredClone(previousEntities);
 
-        // [todo] ❌ let .construct() should assign temporary ids instead, and assert usage of temporary ids here
+        // [todo] ❌ .construct() should assign temporary ids instead, and assert usage of temporary ids here
         assignTemporaryIds(this.#schema, nextEntities, selection);
         writeRelationJoins(this.#schema, nextEntities, selection);
 
         const mutation = new EntityMutation(type, this.#schema, selection, nextEntities, previousEntities);
 
-        if (isSingle) {
-            const result = await this.#mutateV5(mutation, this.#toMutationOptions());
+        const result = await this.#mutateFn(mutation, this.#toMutationOptions());
 
-            return new ExecutedEntityMutation(result.getNext()[0], result.getPrevious()[0], result.getErrors());
+        if (isSingle) {
+            return new ExecutedEntityMutation<Entity | undefined>(
+                result.getNext()[0],
+                result.getPrevious()[0],
+                result.getErrors(),
+            );
         } else {
-            return this.#mutateV5(mutation, this.#toMutationOptions());
+            return result;
         }
     }
 }

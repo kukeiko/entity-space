@@ -42,7 +42,6 @@ export function planMutation(
 
     // get all mutators
     // [todo] ❌ those of type "save" have higher priority
-    // [todo] ❌ need a true generator to support recursive schemas
     const mutators: EntityMutator[] = [
         ...services.getExplicitMutatorsV4For(mutation.getSchema()),
         ...generatePathedMutators(services, mutation.getSchema(), mutation.getSelection() ?? {}),

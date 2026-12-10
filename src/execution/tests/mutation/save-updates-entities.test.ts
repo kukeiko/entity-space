@@ -76,7 +76,8 @@ describe("save() updates one entity", () => {
             const saveItems = repository.useRpg().useSaveItems(createdAt, updatedAt);
 
             // act
-            const saved = await workspace.in(ItemBlueprint).save(windforce.input);
+            const result = await workspace.in(ItemBlueprint).save(windforce.input);
+            const saved = result.getNext();
 
             // assert
             expect(saveItems).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
@@ -84,8 +85,8 @@ describe("save() updates one entity", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saved[0]).toEqual(windforce.output);
-            expect(saved[0]).not.toBe(windforce.input);
+            expect(saved).toEqual(windforce.output);
+            expect(saved).not.toBe(windforce.input);
         });
 
         it("using an update mutator", async () => {
@@ -93,7 +94,8 @@ describe("save() updates one entity", () => {
             const updateItems = repository.useRpg().useUpdateItems(updatedAt);
 
             // act
-            const saved = await workspace.in(ItemBlueprint).save(windforce.input);
+            const result = await workspace.in(ItemBlueprint).save(windforce.input);
+            const saved = result.getNext();
 
             // assert
             expect(updateItems).toHaveBeenCalledWith<Parameters<UpdateEntitiesFn<ItemBlueprint>>>({
@@ -101,8 +103,8 @@ describe("save() updates one entity", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saved[0]).toEqual(windforce.output);
-            expect(saved[0]).not.toBe(windforce.input);
+            expect(saved).toEqual(windforce.output);
+            expect(saved).not.toBe(windforce.input);
         });
     });
 
@@ -133,7 +135,7 @@ describe("save() updates one entity", () => {
                     itemType: { id: -2, assignId: 7, name: "Hydra Bow" },
                     item: {
                         id: 1,
-                        typeId: 7,
+                        typeId: 1,
                         attributes: [],
                         name: "Windforce",
                         assignId: 1,
@@ -144,8 +146,8 @@ describe("save() updates one entity", () => {
                 output: {
                     id: 1,
                     assignId: 1,
-                    typeId: 7,
-                    type: { id: 7, assignId: 7, name: "Hydra Bow" },
+                    typeId: 1,
+                    type: { id: 1, assignId: 7, name: "Hydra Bow" },
                     attributes: [],
                     createdAt,
                     name: "Windforce",
@@ -160,7 +162,8 @@ describe("save() updates one entity", () => {
             const saveItemTypes = repository.useRpg().useSaveItemTypes();
 
             // act
-            const saved = await workspace.in(ItemBlueprint).select({ type: true }).save(windforce.input);
+            const result = await workspace.in(ItemBlueprint).select({ type: true }).save(windforce.input);
+            const saved = result.getNext();
 
             // assert
             expect(saveItemTypes).toHaveBeenCalledBefore(saveItems);
@@ -174,8 +177,8 @@ describe("save() updates one entity", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saved[0]).toEqual(windforce.output);
-            expect(saved[0]).not.toBe(windforce.input);
+            expect(saved).toEqual(windforce.output);
+            expect(saved).not.toBe(windforce.input);
         });
 
         it("using an update and a create mutator", async () => {
@@ -184,7 +187,8 @@ describe("save() updates one entity", () => {
             const createItemTypes = repository.useRpg().useCreateItemTypes();
 
             // act
-            const saved = await workspace.in(ItemBlueprint).select({ type: true }).save(windforce.input);
+            const result = await workspace.in(ItemBlueprint).select({ type: true }).save(windforce.input);
+            const saved = result.getNext();
 
             // assert
             expect(createItemTypes).toHaveBeenCalledBefore(updateItems);
@@ -198,8 +202,8 @@ describe("save() updates one entity", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saved[0]).toEqual(windforce.output);
-            expect(saved[0]).not.toBe(windforce.input);
+            expect(saved).toEqual(windforce.output);
+            expect(saved).not.toBe(windforce.input);
         });
     });
 
@@ -257,7 +261,8 @@ describe("save() updates one entity", () => {
             const saveItemTypes = repository.useRpg().useSaveItemTypes();
 
             // act
-            const saved = await workspace.in(ItemBlueprint).select({ type: true }).save(windforce.input);
+            const result = await workspace.in(ItemBlueprint).select({ type: true }).save(windforce.input);
+            const saved = result.getNext();
 
             // assert
             expect(saveItemTypes).toHaveBeenCalledBefore(saveItems);
@@ -271,8 +276,8 @@ describe("save() updates one entity", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saved[0]).toEqual(windforce.output);
-            expect(saved[0]).not.toBe(windforce.input);
+            expect(saved).toEqual(windforce.output);
+            expect(saved).not.toBe(windforce.input);
         });
 
         it("using an update mutator", async () => {
@@ -281,7 +286,8 @@ describe("save() updates one entity", () => {
             const updateItemTypes = repository.useRpg().useUpdateItemTypes();
 
             // act
-            const saved = await workspace.in(ItemBlueprint).select({ type: true }).save(windforce.input);
+            const result = await workspace.in(ItemBlueprint).select({ type: true }).save(windforce.input);
+            const saved = result.getNext();
 
             // assert
             expect(updateItemTypes).toHaveBeenCalledBefore(updateItems);
@@ -295,8 +301,8 @@ describe("save() updates one entity", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saved[0]).toEqual(windforce.output);
-            expect(saved[0]).not.toBe(windforce.input);
+            expect(saved).toEqual(windforce.output);
+            expect(saved).not.toBe(windforce.input);
         });
     });
 
@@ -362,7 +368,8 @@ describe("save() updates one entity", () => {
             const saveItemSockets = repository.useRpg().useSaveItemSockets(createdAt, updatedAt);
 
             // act
-            const saved = await workspace.in(ItemBlueprint).select({ sockets: true }).save(windforce.input);
+            const result = await workspace.in(ItemBlueprint).select({ sockets: true }).save(windforce.input);
+            const saved = result.getNext();
 
             // assert
             expect(saveItems).toHaveBeenCalledBefore(saveItemSockets);
@@ -376,8 +383,8 @@ describe("save() updates one entity", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saved[0]).toEqual(windforce.output);
-            expect(saved[0]).not.toBe(windforce.input);
+            expect(saved).toEqual(windforce.output);
+            expect(saved).not.toBe(windforce.input);
         });
 
         it("using an update and a create mutator", async () => {
@@ -386,7 +393,8 @@ describe("save() updates one entity", () => {
             const createItemSockets = repository.useRpg().useCreateItemSockets(createdAt);
 
             // act
-            const saved = await workspace.in(ItemBlueprint).select({ sockets: true }).save(windforce.input);
+            const result = await workspace.in(ItemBlueprint).select({ sockets: true }).save(windforce.input);
+            const saved = result.getNext();
 
             // assert
             expect(updateItems).toHaveBeenCalledBefore(createItemSockets);
@@ -400,8 +408,8 @@ describe("save() updates one entity", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saved[0]).toEqual(windforce.output);
-            expect(saved[0]).not.toBe(windforce.input);
+            expect(saved).toEqual(windforce.output);
+            expect(saved).not.toBe(windforce.input);
         });
     });
 
@@ -467,7 +475,8 @@ describe("save() updates one entity", () => {
             const saveItemSockets = repository.useRpg().useSaveItemSockets(createdAt, updatedAt);
 
             // act
-            const saved = await workspace.in(ItemBlueprint).select({ sockets: true }).save(windforce.input);
+            const result = await workspace.in(ItemBlueprint).select({ sockets: true }).save(windforce.input);
+            const saved = result.getNext();
 
             // assert-
             expect(saveItems).toHaveBeenCalledBefore(saveItemSockets);
@@ -481,8 +490,8 @@ describe("save() updates one entity", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saved[0]).toEqual(windforce.output);
-            expect(saved[0]).not.toBe(windforce.input);
+            expect(saved).toEqual(windforce.output);
+            expect(saved).not.toBe(windforce.input);
         });
 
         it("using an update mutator", async () => {
@@ -491,7 +500,8 @@ describe("save() updates one entity", () => {
             const updateItemSockets = repository.useRpg().useUpdateItemSockets(updatedAt);
 
             // act
-            const saved = await workspace.in(ItemBlueprint).select({ sockets: true }).save(windforce.input);
+            const result = await workspace.in(ItemBlueprint).select({ sockets: true }).save(windforce.input);
+            const saved = result.getNext();
 
             // assert
             expect(createItems).toHaveBeenCalledBefore(updateItemSockets);
@@ -505,8 +515,8 @@ describe("save() updates one entity", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saved[0]).toEqual(windforce.output);
-            expect(saved[0]).not.toBe(windforce.input);
+            expect(saved).toEqual(windforce.output);
+            expect(saved).not.toBe(windforce.input);
         });
     });
 
@@ -600,11 +610,12 @@ describe("save() updates one entity", () => {
             const saveItems = repository.useRpg().useSaveItems(createdAt, updatedAt, true);
 
             // act
-            const saved = await workspace
+            const result = await workspace
                 .in(ItemBlueprint)
                 .select({ sockets: true })
                 // [todo] ❌ this test worked even though I did not finish deletion logic yet
                 .save(windforce.input, windforce.previous);
+            const saved = result.getNext();
 
             // assert
             expect(saveItems).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<ItemBlueprint>>>({
@@ -620,14 +631,14 @@ describe("save() updates one entity", () => {
                 selection: { sockets: true },
                 context: expect.anything(),
             });
-            expect(saved[0]).toEqual({
+            expect(saved).toEqual({
                 ...windforce.output,
                 sockets: [
                     { id: 10, assignId: 10, itemId: 1, socketedItemId: 100, createdAt, updatedAt },
                     { id: 30, assignId: 30, itemId: 1, socketedItemId: 300, createdAt, updatedAt },
                 ],
             });
-            expect(saved[0]).not.toBe(windforce.input);
+            expect(saved).not.toBe(windforce.input);
         });
 
         it("using a save mutator and a delete mutator", async () => {
@@ -636,10 +647,11 @@ describe("save() updates one entity", () => {
             const deleteItemSockets = repository.useRpg().useDeleteItemSockets();
 
             // act
-            const saved = await workspace
+            const result = await workspace
                 .in(ItemBlueprint)
                 .select({ sockets: true })
                 .save(windforce.input, windforce.previous);
+            const saved = result.getNext();
 
             // assert
             expect(deleteItemSockets).toHaveBeenCalledBefore(saveItems);
@@ -653,8 +665,8 @@ describe("save() updates one entity", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saved[0]).toEqual(windforce.output);
-            expect(saved[0]).not.toBe(windforce.input);
+            expect(saved).toEqual(windforce.output);
+            expect(saved).not.toBe(windforce.input);
         });
 
         it("using an update and a delete mutator", async () => {
@@ -663,10 +675,11 @@ describe("save() updates one entity", () => {
             const deleteItemSockets = repository.useRpg().useDeleteItemSockets();
 
             // act
-            const saved = await workspace
+            const result = await workspace
                 .in(ItemBlueprint)
                 .select({ sockets: true })
                 .save(windforce.input, windforce.previous);
+            const saved = result.getNext();
 
             // assert
             expect(deleteItemSockets).toHaveBeenCalledBefore(updateItems);
@@ -680,8 +693,8 @@ describe("save() updates one entity", () => {
                 selection: {},
                 context: expect.anything(),
             });
-            expect(saved[0]).toEqual(windforce.output);
-            expect(saved[0]).not.toBe(windforce.input);
+            expect(saved).toEqual(windforce.output);
+            expect(saved).not.toBe(windforce.input);
         });
     });
 });

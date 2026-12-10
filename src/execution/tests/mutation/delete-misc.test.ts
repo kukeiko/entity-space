@@ -12,7 +12,7 @@ import {
 } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { EntityWorkspace } from "../../entity-workspace";
-import { DeleteEntitiesFn } from "../../mutation/entity-mutation-function.type";
+import { DeleteEntitiesFn } from "../../mutation-v4/types/mutate-entity-fn.type";
 import { TestFacade, TestRepository } from "../../testing";
 
 describe("delete()", () => {
@@ -24,18 +24,18 @@ describe("delete()", () => {
     const updatedAt = new Date(Date.now() + 1000).toISOString();
 
     const item = (name: string, patch: Partial<Item> = {}) =>
-        facade.construct(ItemBlueprint, { assignId: patch.id ?? 0, name, createdAt, updatedAt, ...patch });
+        facade.construct(ItemBlueprint, { name, createdAt, updatedAt, ...patch });
 
     const itemType = (name: string, patch: Partial<ItemType> = {}) =>
-        facade.construct(ItemTypeBlueprint, { assignId: patch.id ?? 0, name, ...patch });
+        facade.construct(ItemTypeBlueprint, { name, ...patch });
 
     const attribute = (patch: Partial<ItemAttribute> = {}) => facade.construct(ItemAttributeBlueprint, { ...patch });
 
     const attributeType = (name: string, patch: Partial<ItemAttributeType> = {}) =>
-        facade.construct(ItemAttributeTypeBlueprint, { assignId: patch.id ?? 0, name, createdAt, updatedAt, ...patch });
+        facade.construct(ItemAttributeTypeBlueprint, { name, createdAt, updatedAt, ...patch });
 
     const socket = (patch: Partial<ItemSocket> = {}) =>
-        facade.construct(ItemSocketBlueprint, { assignId: patch.id ?? 0, createdAt, updatedAt, ...patch });
+        facade.construct(ItemSocketBlueprint, { createdAt, updatedAt, ...patch });
 
     beforeEach(() => {
         facade = new TestFacade();
@@ -56,7 +56,6 @@ describe("delete()", () => {
                     values: [40],
                     // will not be deleted as it is an outbound relation
                     type: attributeType("Increased Attack Speed", { id: 10 }),
-                    // [todo] ❌ need an inbound relation on this entity to test crossing an embedded relation
                 }),
             ],
             // both sockets will be deleted as they are inbound relations
@@ -93,10 +92,11 @@ describe("delete()", () => {
         const input = structuredClone(windforce);
 
         // act
-        const [next] = await workspace
+        const result = await workspace
             .in(ItemBlueprint)
             .select({ type: true, sockets: { socketedItem: { sockets: true } }, attributes: { type: true } })
             .delete(windforce);
+        const next = result.getNext();
 
         // assert
         expect(next).toBeUndefined();

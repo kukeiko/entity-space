@@ -13,7 +13,11 @@ export type EntityMutationFn = (
 export interface EntityMutator {
     getType(): EntityMutatorType;
     getSupportedChangeTypes(): EntityChangeType[];
-    accept(mutatedEntities: EntityChangeGraph): AcceptedEntityMutation | undefined;
+    /**
+     * @param acceptor the mutator that accepted changes are attributed to. Wrapping mutators (e.g. pathed ones) pass
+     * themselves so that each accepted mutation has a distinct identity, even if the same inner mutator is reused.
+     */
+    accept(mutatedEntities: EntityChangeGraph, acceptor?: EntityMutator): AcceptedEntityMutation | undefined;
 }
 
 export const EntityMutatorType = {

@@ -47,10 +47,11 @@ describe("mutate unions", () => {
         const createResource = repository.useGameObjects().useCreateResource();
 
         // act
-        const saved = await workspace
+        const result = await workspace
             .in(GameObjectBlueprint)
             .select({ faction: { scene: true }, resources: { scene: true }, scene: true })
             .save(gameObjects);
+        const saved = result.getNext();
 
         // assert
         expect(createFaction).toHaveBeenCalledBefore(createGameObject);

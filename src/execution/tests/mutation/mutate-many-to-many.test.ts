@@ -51,10 +51,11 @@ describe("mutate many-to-many", () => {
         const createSongTag = repository.useMusic().useCreateSongTag();
 
         // act
-        const actual = await workspace.in(SongBlueprint).select({ songTags: true }).save(song);
+        const result = await workspace.in(SongBlueprint).select({ songTags: true }).save(song);
+        const actual = result.getNext();
 
         // assert
-        expect(actual[0]).toEqual(expected);
+        expect(actual).toEqual(expected);
         expect(createSongTag).toHaveBeenCalledAfter(createSong);
         expect(createSong).toHaveBeenCalledTimes(1);
         expect(createSongTag).toHaveBeenCalledTimes(2);
@@ -112,7 +113,8 @@ describe("mutate many-to-many", () => {
         const createSong = repository.useMusic().useCreateSong();
 
         // act
-        const actual = await workspace.in(SongTagBlueprint).select({ songs: true }).save(songTags);
+        const result = await workspace.in(SongTagBlueprint).select({ songs: true }).save(songTags);
+        const actual = result.getNext();
 
         // assert
         expect(actual).toEqual(expected);

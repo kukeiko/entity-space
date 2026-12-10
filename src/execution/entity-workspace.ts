@@ -81,8 +81,7 @@ export class EntityWorkspace {
         return new EntityMutationBuilder(
             schema,
             args => new EntityChangeset({ ...args, services: this.#services }),
-            (mutation, options) => this.#mutateV4(mutation, options),
-            (mutation, options) => this.#mutateV5(mutation, options),
+            (mutation, options) => this.#mutate(mutation, options),
         );
     }
 
@@ -352,19 +351,7 @@ export class EntityWorkspace {
         );
     }
 
-    async #mutateV4(mutation: EntityMutation, options: EntityMutationOptions): Promise<Entity[]> {
-        const plannedMutation = planMutation(this.#services, mutation);
-
-        if (plannedMutation === undefined) {
-            return mutation.getNextEntities().slice();
-        }
-
-        const executed = await executePlannedMutation(this.#services, plannedMutation, options);
-
-        return executed.getNext();
-    }
-
-    async #mutateV5(
+    async #mutate(
         mutation: EntityMutation,
         options: EntityMutationOptions,
     ): Promise<ExecutedEntityMutation<Entity[]>> {

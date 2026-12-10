@@ -35,7 +35,7 @@ export class RpgRepository extends InMemoryRepository<RpgEntities> {
 
             for (const item of items) {
                 if (!item.id || item.id <= 0) {
-                    item.id = item.assignId!;
+                    item.id = this.nextId("items");
                     item.createdAt = createdAt;
                     item.updatedAt = null;
                 } else {
@@ -55,6 +55,8 @@ export class RpgRepository extends InMemoryRepository<RpgEntities> {
                         }
                     }
                 }
+
+                this.entities.items = [...(this.entities.items ?? []), item];
             }
 
             return items as Item[];
@@ -74,13 +76,14 @@ export class RpgRepository extends InMemoryRepository<RpgEntities> {
                 const items = structuredClone(entities);
 
                 for (const item of items) {
-                    item.id = item.assignId!;
+                    item.id = this.nextId("items");
                     item.createdAt = createdAt;
                     item.updatedAt = null;
 
                     // [todo] ❌ commented out to remind myself of: add validation to entities returned from user mutation functions
                     // making sure entities are properly hydrated
                     // item.updatedAt = null;
+                    this.entities.items = [...(this.entities.items ?? []), item];
                 }
 
                 return items as Item[];
@@ -127,15 +130,17 @@ export class RpgRepository extends InMemoryRepository<RpgEntities> {
 
     useSaveItemTypes() {
         const saveItemTypes = vi.fn(({ entities }: Parameters<SaveEntitiesFn<ItemTypeBlueprint, {}>>[0]) => {
-            const items = structuredClone(entities) as ItemType[];
+            const itemTypes = structuredClone(entities) as ItemType[];
 
-            for (const item of items) {
-                if (!item.id || item.id <= 0) {
-                    item.id = item.assignId;
+            for (const itemType of itemTypes) {
+                if (!itemType.id || itemType.id <= 0) {
+                    itemType.id = this.nextId("itemTypes");
                 }
+
+                this.entities.itemTypes = [...(this.entities.itemTypes ?? []), itemType];
             }
 
-            return items as ItemType[];
+            return itemTypes as ItemType[];
         });
 
         this.#services.for(ItemTypeBlueprint).addSaveMutator({ save: saveItemTypes });
@@ -145,13 +150,14 @@ export class RpgRepository extends InMemoryRepository<RpgEntities> {
 
     useCreateItemTypes() {
         const createItemTypes = vi.fn(({ entities }: Parameters<CreateEntitiesFn<ItemTypeBlueprint, {}>>[0]) => {
-            const items = structuredClone(entities);
+            const itemTypes = structuredClone(entities);
 
-            for (const item of items) {
-                item.id = item.assignId;
+            for (const itemType of itemTypes) {
+                itemType.id = this.nextId("itemTypes");
+                this.entities.itemTypes = [...(this.entities.itemTypes ?? []), itemType];
             }
 
-            return items as ItemType[];
+            return itemTypes as ItemType[];
         });
 
         this.#services.for(ItemTypeBlueprint).addCreateMutator({ create: createItemTypes });

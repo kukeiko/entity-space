@@ -21,7 +21,7 @@ export class PathedEntityMutator implements EntityMutator {
         return this.#mutator.getSupportedChangeTypes();
     }
 
-    accept(changeGraph: EntityChangeGraph): AcceptedEntityMutation | undefined {
-        return this.#mutator.accept(changeGraph.readPath(this.#path));
+    accept(changeGraph: EntityChangeGraph, acceptor?: EntityMutator): AcceptedEntityMutation | undefined {
+        return this.#mutator.accept(changeGraph.readPath(this.#path), acceptor ?? this);
     }
 }

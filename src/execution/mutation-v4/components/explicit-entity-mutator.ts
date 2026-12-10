@@ -32,7 +32,7 @@ export class ExplicitEntityMutator implements EntityMutator {
             : [this.#type];
     }
 
-    accept(changeGraph: EntityChangeGraph): AcceptedEntityMutation | undefined {
+    accept(changeGraph: EntityChangeGraph, acceptor?: EntityMutator): AcceptedEntityMutation | undefined {
         if (changeGraph.getSchema().getName() !== this.#schema.getName()) {
             return undefined;
         }
@@ -44,13 +44,14 @@ export class ExplicitEntityMutator implements EntityMutator {
                 ? [EntityChangeType.Create, EntityChangeType.Update, EntityChangeType.Delete]
                 : [this.#type];
 
-        const didAccept = changeGraph.acceptChanges(this, changeTypes, selection);
+        const acceptedBy = acceptor ?? this;
+        const didAccept = changeGraph.acceptChanges(acceptedBy, changeTypes, selection);
 
         if (!didAccept) {
             return undefined;
         }
 
-        return new AcceptedEntityMutation(this.#schema, selection, changeGraph, this, (entities, selection, context) =>
+        return new AcceptedEntityMutation(this.#schema, selection, changeGraph, acceptedBy, (entities, selection, context) =>
             this.#mutateFn(entities, selection, context),
         );
     }

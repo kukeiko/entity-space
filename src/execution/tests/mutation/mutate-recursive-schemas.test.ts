@@ -26,8 +26,7 @@ describe("mutate recursive schemas", () => {
         workspace = facade.getWorkspace();
     });
 
-    // [todo] ❌ disabled until true mutator generators are implemented (see plan-mutation.fn.ts)
-    it.skip("save() should work for recursive embedded relations", async () => {
+    it("save() should work for recursive embedded relations", async () => {
         // arrange
         const saveTrees = repository.useTree().useSaveTrees();
         const saveUsers = repository.useCommon().useSaveUsers();
@@ -101,7 +100,7 @@ describe("mutate recursive schemas", () => {
             expect(saveTrees).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<TreeBlueprint>>>({
                 entities: [
                     {
-                        id: 0,
+                        id: -2,
                         name: "Mighty Oak",
                         branches: [
                             {
@@ -145,7 +144,7 @@ describe("mutate recursive schemas", () => {
             expect(saveUsers).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<UserBlueprint>>>({
                 entities: [
                     {
-                        id: 0,
+                        id: -7,
                         name: "Susi Sonne",
                         metadata: { createdAt, createdById: 0, updatedAt: null, updatedById: null },
                     },
@@ -156,8 +155,7 @@ describe("mutate recursive schemas", () => {
         }
     });
 
-    // [todo] ❌ disabled until true mutator generators are implemented (see plan-mutation.fn.ts)
-    it.skip("save() should work for recursive joined relations", async () => {
+    it("save() should work for recursive joined relations", async () => {
         // arrange
         const saveFolders = repository.useFileSystem().useSaveFolders();
         const saveFiles = repository.useFileSystem().useSaveFiles();
@@ -220,7 +218,7 @@ describe("mutate recursive schemas", () => {
             expect(saveFolders).toHaveBeenNthCalledWith<Parameters<SaveEntitiesFn<FolderBlueprint>>>(1, {
                 entities: [
                     {
-                        id: 0,
+                        id: -4,
                         name: "Music",
                         parentId: null,
                         metadata: { createdAt, createdById: 1, updatedAt: null, updatedById: null },
@@ -232,7 +230,7 @@ describe("mutate recursive schemas", () => {
             expect(saveFolders).toHaveBeenNthCalledWith<Parameters<SaveEntitiesFn<FolderBlueprint>>>(2, {
                 entities: [
                     {
-                        id: 0,
+                        id: -2,
                         name: "Morcheeba",
                         parentId: 1,
                         metadata: { createdAt, createdById: 1, updatedAt: null, updatedById: null },
@@ -244,7 +242,7 @@ describe("mutate recursive schemas", () => {
             expect(saveFolders).toHaveBeenNthCalledWith<Parameters<SaveEntitiesFn<FolderBlueprint>>>(3, {
                 entities: [
                     {
-                        id: 0,
+                        id: -6,
                         name: "Dive Deep",
                         parentId: 2,
                         metadata: { createdAt, createdById: 1, updatedAt: null, updatedById: null },
@@ -262,7 +260,7 @@ describe("mutate recursive schemas", () => {
             expect(saveFiles).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<FileBlueprint>>>({
                 entities: [
                     {
-                        id: 0,
+                        id: -8,
                         name: "Enjoy The Ride",
                         folderId: 3,
                         metadata: { createdAt, createdById: 1, updatedAt: null, updatedById: null },
@@ -281,7 +279,7 @@ describe("mutate recursive schemas", () => {
             expect(saveUsers).toHaveBeenCalledWith<Parameters<SaveEntitiesFn<UserBlueprint>>>({
                 entities: [
                     {
-                        id: 0,
+                        id: -9,
                         name: "Susi Sonne",
                         metadata: { createdAt, createdById: 0, updatedAt: null, updatedById: null },
                     },
@@ -327,7 +325,7 @@ describe("mutate recursive schemas", () => {
                 metadata: { createdBy: true },
                 branches: { branches: "*", metadata: { createdBy: true } },
             })
-            .delete_deleteMe(tree);
+            .delete(tree);
 
         // assert
         {
@@ -417,7 +415,7 @@ describe("mutate recursive schemas", () => {
                 folders: { folders: "*", files: true },
                 parent: { parent: "*" },
             })
-            .delete_deleteMe([folder]);
+            .delete([folder]);
 
         // assert
 
