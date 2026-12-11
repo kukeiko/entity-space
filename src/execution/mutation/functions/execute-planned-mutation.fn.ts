@@ -1,57 +1,68 @@
-import { entitiesToQuery, Entity, getDefaultSelection } from "@entity-space/elements";
+import { entitiesToQuery, Entity, EntitySchema, getDefaultSelection } from "@entity-space/elements";
 import { EntityServiceContainer } from "../../entity-service-container";
 import { EntityMutationOptions } from "../../execution-arguments.interface";
-import { EntityMutationType } from "../structures/entity-mutation";
-import { ExecutedEntityMutation } from "../structures/executed-entity-mutation";
 import { PlannedEntityMutation } from "../structures/planned-entity-mutation";
 import { executeAcceptedMutation } from "./execute-accepted-mutation.fn";
 
-export async function executePlannedMutation(
+/**
+ * Writes only what is known to be persisted to the user's cache: the resulting previous entities, and removes
+ * successfully deleted ones.
+ */
+function writeToUserCache(
     services: EntityServiceContainer,
-    plannedMutation: PlannedEntityMutation,
+    plannedMutation: PlannedEntityMutation<any>,
     options: EntityMutationOptions,
-): Promise<ExecutedEntityMutation<Entity[]>> {
-    const context = plannedMutation.getContext();
-
-    for (const accepted of plannedMutation.getAcceptedMutations()) {
-        await executeAcceptedMutation(accepted, context, services.getTracing());
+): void {
+    if (!options.cache) {
+        return;
     }
 
-    const schema = plannedMutation.getSchema();
+    const cache = services.getOrCreateCache(options.cache.key);
     const mutation = plannedMutation.getMutation();
-    const nextCache = context.getNextCache();
-    const nextIds = mutation
-        .getNextEntities()
-        .map(nextEntity => nextCache.getCreatedId(schema, nextEntity) ?? nextEntity);
-    const createdQuery = entitiesToQuery(
-        schema,
-        nextIds,
-        getDefaultSelection(schema, undefined, mutation.getSelection()),
-    );
+    const schema = mutation.getSchema();
+    const previous = plannedMutation.getPreviousEntities();
 
-    const result = context.getNextCache().query(createdQuery);
+    if (previous.length) {
+        const selection = getDefaultSelection(schema, undefined, mutation.getSelection());
+        cache.upsertQuery(entitiesToQuery(schema, previous, selection), previous);
+    }
 
-    if (options.cache) {
-        const cache = services.getOrCreateCache(options.cache.key);
+    const deleted = new Map<EntitySchema, Entity[]>();
 
-        if (mutation.getType() === EntityMutationType.Delete) {
-            const deletedQuery = entitiesToQuery(
-                mutation.getSchema(),
-                mutation.getPreviousEntities() ?? [],
-                getDefaultSelection(mutation.getSchema(), undefined, mutation.getSelection()),
-            );
-            cache.deleteQuery(deletedQuery);
-        } else if (mutation.getType() === EntityMutationType.Save) {
-            const cachedQuery = entitiesToQuery(
-                mutation.getSchema(),
-                result,
-                getDefaultSelection(mutation.getSchema(), undefined, mutation.getSelection()),
-            );
-            cache.upsertQuery(cachedQuery, result);
-        } else if (mutation.getType() === EntityMutationType.Sync) {
-            // [todo] ❌ implement
+    for (const change of plannedMutation.getChangeGraph().getChangesFlat()) {
+        const entity = change.getPrevious();
+
+        if (change.isDelete() && change.isSucceeded() && entity !== undefined) {
+            deleted.set(change.getSchema(), [...(deleted.get(change.getSchema()) ?? []), entity]);
         }
     }
 
-    return new ExecutedEntityMutation(result, [], []);
+    for (const [deletedSchema, entities] of deleted) {
+        cache.deleteQuery(entitiesToQuery(deletedSchema, entities, getDefaultSelection(deletedSchema)));
+    }
+}
+
+export async function executePlannedMutation(
+    services: EntityServiceContainer,
+    plannedMutation: PlannedEntityMutation<any>,
+    options: EntityMutationOptions,
+): Promise<void> {
+    const context = plannedMutation.getContext();
+    const changeGraph = plannedMutation.getChangeGraph();
+    const notifyChanged = () => plannedMutation.notifyChanged();
+
+    for (const accepted of plannedMutation.getAcceptedMutations()) {
+        changeGraph.blockChangesWithUnsuccessfulPrerequisites();
+        await executeAcceptedMutation(accepted, context, services.getTracing(), notifyChanged);
+
+        if (options.stopOnFailure && changeGraph.hasFailedChanges()) {
+            changeGraph.blockPendingChanges();
+            break;
+        }
+    }
+
+    // changes of mutators that were skipped entirely because everything they accepted was blocked
+    changeGraph.blockChangesWithUnsuccessfulPrerequisites();
+    notifyChanged();
+    writeToUserCache(services, plannedMutation, options);
 }

@@ -23,7 +23,7 @@ import { HydrateEntitiesFn } from "./hydration/entity-hydrator";
 import { ExplicitEntityHydrator } from "./hydration/explicit-entity-hydrator";
 import { EntityMutatorType } from "./mutation/components/entity-mutator";
 import { ExplicitEntityMutator } from "./mutation/components/explicit-entity-mutator";
-import { EntityMutationContext } from "./mutation/structures/entity-mutation-context";
+import { EntityMutatorContext } from "./mutation/structures/entity-mutator-context";
 import {
     DeleteEntitiesFn,
     DeleteEntityFn,
@@ -321,7 +321,7 @@ export class EntitySchemaScopedServiceContainer<B> {
      */
     async #mutateEach(
         entities: Entity[],
-        context: EntityMutationContext,
+        context: EntityMutatorContext,
         mutateOne: (entity: Entity) => MaybeAsync<EntityBlueprint.Type<B>>,
     ): Promise<Entity[]> {
         const mutated = await Promise.all(
@@ -329,7 +329,7 @@ export class EntitySchemaScopedServiceContainer<B> {
                 try {
                     return await unwrapMaybeAsync(mutateOne(entity));
                 } catch (error) {
-                    // context.fail(entity, error);
+                    context.fail(entity, error);
                     return undefined;
                 }
             }),

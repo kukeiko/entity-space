@@ -11,6 +11,7 @@ import { EntityCache } from "../../cache/entity-cache";
 import { EntityMutator } from "../components/entity-mutator";
 import { EntityChange, EntityChangeType } from "./entity-change";
 import { EntityChangeNode } from "./entity-change-node";
+import { EntityChangeSnapshot } from "./entity-change-snapshot";
 
 export class EntityChangeGraph {
     constructor(
@@ -33,6 +34,14 @@ export class EntityChangeGraph {
 
     getSelection(): EntityRelationSelection {
         return this.#selection;
+    }
+
+    getNodes(): readonly EntityChangeNode[] {
+        return this.#changeNodes;
+    }
+
+    getOwningNodesFlat(): EntityChangeNode[] {
+        return this.#changeNodes.flatMap(node => node.getOwningNodesFlat());
     }
 
     readPath(path: Path): EntityChangeGraph {
@@ -58,11 +67,16 @@ export class EntityChangeGraph {
         return this.#changeNodes.flatMap(mutatedEntity => mutatedEntity.getChangesFlat());
     }
 
-    acceptChanges(mutator: EntityMutator, types: EntityChangeType[], selection: EntityRelationSelection): boolean {
+    acceptChanges(
+        mutator: EntityMutator,
+        types: EntityChangeType[],
+        selection: EntityRelationSelection,
+        relatedTypes: EntityChangeType[] = types,
+    ): boolean {
         let didAccept = false;
 
         for (const changeNode of this.#changeNodes) {
-            if (changeNode.acceptChanges(mutator, types, selection)) {
+            if (changeNode.acceptChanges(mutator, types, selection, relatedTypes)) {
                 didAccept = true;
             }
         }
@@ -85,7 +99,66 @@ export class EntityChangeGraph {
         return new EntityQuery(this.#schema, getDefaultSelection(this.#schema, undefined, selection), rootCriterion);
     }
 
-    getMutatorDependencies(mutator: EntityMutator): EntityMutator[] {
-        return unique(this.#changeNodes.flatMap(mutatedEntity => mutatedEntity.getMutatorDependencies(mutator)));
+    /**
+     * See {@link EntityChangeNode.linkPrerequisites}.
+     */
+    linkPrerequisites(): void {
+        for (const changeNode of this.#changeNodes) {
+            changeNode.linkPrerequisites();
+        }
+    }
+
+    getChangesAcceptedBy(mutator: EntityMutator): EntityChange[] {
+        return unique(this.getChangesFlat()).filter(change => change.isAcceptedBy(mutator));
+    }
+
+    /**
+     * One snapshot per change, i.e. per changed entity (an entity occurring multiple times is only changed once).
+     */
+    toSnapshots(): EntityChangeSnapshot[] {
+        const snapshots = new Map<EntityChange, EntityChangeSnapshot>();
+
+        for (const [change, path] of this.#changeNodes.flatMap(node => node.getChangesWithPath())) {
+            if (!snapshots.has(change)) {
+                snapshots.set(change, new EntityChangeSnapshot(change, path));
+            }
+        }
+
+        return Array.from(snapshots.values());
+    }
+
+    hasPendingChangesAcceptedBy(mutator: EntityMutator): boolean {
+        return this.getChangesAcceptedBy(mutator).some(change => change.isPending());
+    }
+
+    hasFailedChanges(): boolean {
+        return this.getChangesFlat().some(change => change.isFailed());
+    }
+
+    /**
+     * Blocks pending changes that depend (directly or indirectly) on a change that failed or was blocked.
+     */
+    blockChangesWithUnsuccessfulPrerequisites(): void {
+        const pending = unique(this.getChangesFlat()).filter(change => change.isPending());
+        let didBlock = true;
+
+        while (didBlock) {
+            didBlock = false;
+
+            for (const change of pending) {
+                if (change.isPending() && change.hasUnsuccessfulPrerequisite()) {
+                    change.block();
+                    didBlock = true;
+                }
+            }
+        }
+    }
+
+    blockPendingChanges(): void {
+        for (const change of this.getChangesFlat()) {
+            if (change.isPending()) {
+                change.block();
+            }
+        }
     }
 }

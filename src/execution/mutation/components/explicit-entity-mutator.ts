@@ -40,13 +40,14 @@ export class ExplicitEntityMutator implements EntityMutator {
 
         const selection = intersectRelationSelection(this.#selection, changeGraph.getSelection());
 
+        // a save mutator persists the current state of the entities it is given, incl. removal of related ones -
+        // but it never deletes the entities it is given themselves
         const changeTypes: EntityChangeType[] =
-            this.#type === EntityMutatorType.Save
-                ? [EntityChangeType.Create, EntityChangeType.Update, EntityChangeType.Delete]
-                : [this.#type];
+            this.#type === EntityMutatorType.Save ? [EntityChangeType.Create, EntityChangeType.Update] : [this.#type];
+        const relatedChangeTypes = this.getSupportedChangeTypes();
 
         const acceptedBy = acceptor ?? this;
-        const didAccept = changeGraph.acceptChanges(acceptedBy, changeTypes, selection);
+        const didAccept = changeGraph.acceptChanges(acceptedBy, changeTypes, selection, relatedChangeTypes);
 
         if (!didAccept) {
             return undefined;

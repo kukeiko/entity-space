@@ -34,19 +34,11 @@ import { EntityMutationBuilder } from "./entity-mutation-builder";
 import { EntityQueryBuilder } from "./entity-query-builder";
 import { EntityQueryExecutionContext } from "./entity-query-execution-context";
 import { EntityServiceContainer } from "./entity-service-container";
-import {
-    EntityMutationOptions,
-    EntityQueryOptions,
-    HydrateArguments,
-    QueryCacheOptions,
-} from "./execution-arguments.interface";
+import { EntityQueryOptions, HydrateArguments, QueryCacheOptions } from "./execution-arguments.interface";
 import { executeQuery } from "./functions/execute-query.fn";
 import { describeHydration } from "./hydration/functions/describe-hydration.fn";
 import { executeDescribedHydration } from "./hydration/functions/execute-described-hydration.fn";
-import { executePlannedMutation } from "./mutation/functions/execute-planned-mutation.fn";
 import { planMutation } from "./mutation/functions/plan-mutation.fn";
-import { EntityMutation } from "./mutation/structures/entity-mutation";
-import { ExecutedEntityMutation } from "./mutation/structures/executed-entity-mutation";
 import { expandSourcedSelection } from "./sourcing/functions/expand-source-selection.fn";
 import { toSourcedEntities } from "./sourcing/to-sourced-entities.fn";
 
@@ -77,7 +69,9 @@ export class EntityWorkspace {
 
     in<T extends Class | Class[]>(blueprint: T): EntityMutationBuilder<T> {
         const schema = this.#services.getCatalog().getSchemaByBlueprint(blueprint);
-        return new EntityMutationBuilder(schema, (mutation, options) => this.#mutate(mutation, options));
+        return new EntityMutationBuilder(schema, (mutation, options) =>
+            planMutation(this.#services, mutation, options),
+        );
     }
 
     map<B extends Class>(blueprint: B): EntityMapper<B> {
@@ -344,20 +338,5 @@ export class EntityWorkspace {
             map(() => undefined),
             startWith(undefined),
         );
-    }
-
-    async #mutate(mutation: EntityMutation, options: EntityMutationOptions): Promise<ExecutedEntityMutation<Entity[]>> {
-        const plannedMutation = planMutation(this.#services, mutation);
-
-        if (plannedMutation === undefined) {
-            // no changes to be made
-            return new ExecutedEntityMutation(
-                mutation.getNextEntities().slice(),
-                mutation.getPreviousEntities()?.slice() ?? [],
-                [],
-            );
-        }
-
-        return executePlannedMutation(this.#services, plannedMutation, options);
     }
 }

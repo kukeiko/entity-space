@@ -15,8 +15,10 @@ export class EntityMutation {
         selection: EntityRelationSelection,
         next: readonly Entity[],
         previous?: readonly Entity[],
+        isSingle = false,
     ) {
         this.#type = type;
+        this.#isSingle = isSingle;
         this.#schema = schema;
         this.#selection = selection;
         this.#next = next;
@@ -28,6 +30,14 @@ export class EntityMutation {
     readonly #selection?: EntityRelationSelection;
     readonly #next: readonly Entity[];
     readonly #previous?: readonly Entity[];
+    readonly #isSingle: boolean;
+
+    /**
+     * Whether the user passed a single entity instead of an array, and therefore expects single entities back.
+     */
+    isSingle(): boolean {
+        return this.#isSingle;
+    }
 
     getType(): EntityMutationType {
         return this.#type;

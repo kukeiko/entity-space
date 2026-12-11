@@ -38,7 +38,7 @@ Mutation caching is also opt-in and uses the configured cache key. The workspace
 
 ### Current mutation behavior
 
-The workspace exposes `save(next, previous?)`, `sync(next, previous?)` and `delete(entities)` via `workspace.in(blueprint)`. They never mutate their input and return an `ExecutedEntityMutation` (`getNext()`, `getPrevious()`, `getErrors()`). `save()` creates/updates roots and selected related entities (including inbound related deletions), `sync()` additionally deletes `previous` roots missing from `next`, `delete()` deletes the given roots and selected inbound related entities. The implementation is incomplete (no partial success, `getPrevious()` is empty after execution); see the `entity-space-mutation` skill.
+The workspace exposes `save(next, previous?)`, `sync(next, previous?)` and `delete(entities)` via `workspace.in(blueprint)`. They never mutate their input and return an `ExecutedEntityMutation` (`getNext()`, `getPrevious()`, `getErrors()`). `save()` creates/updates roots and selected related entities (including inbound related deletions), `sync()` additionally deletes `previous` roots missing from `next`, `delete()` deletes the given roots and selected inbound related entities. `prepareSave/prepareSync/prepareDelete` plan without executing, for a review before save. Partial success is reported per entity; the returned `next`/`previous` can be fed back in to retry. See the `entity-space-mutation` skill.
 
 An `upsert` mutator and workspace method may be added in the future; neither is part of the current API.
 

@@ -70,7 +70,8 @@ Work flows through classes named after their stage, prefixed with the stage: `De
 ## Other conventions
 
 - Naming: `Id`, `Dto`, `readonly` (see `.claude/rules/naming-convention.md`).
-- Reactive APIs use RxJS `Observable`s (see `EntityCache.onChanges`, `EntityWorkspace`).
+- Reactive APIs use RxJS `Observable`s. Observable getters are named `getX$()` next to the synchronous `getX()` (e.g. `getEntities$()`, `getFilter$()`, `getCachedQueries$()`); never public `x$` fields.
 - Utilities come from `@entity-space/utils` (`isDefined`, `unique`, `Path`, `ComplexKeyMap`) and `@entity-space/elements`; `lodash` is used for deep equality.
+- Iterate with `for (const x of xs)` instead of `xs.forEach(...)`. Use `for (const [index, x] of xs.entries())` when the index is needed.
 - Open work is marked inline: `// [todo] ❌ <what>` for missing work, `// [todo] ❓ <question>` for open questions.
 - Tests live in a `tests/` folder per package, use a test facade plus testing repositories (`src/execution/testing/`), and structure each test with `// arrange`, `// act`, `// assert`.

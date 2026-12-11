@@ -1,9 +1,14 @@
+import { unique } from "@entity-space/utils";
 import { AcceptedEntityMutation } from "../structures/accepted-entity-mutation";
 import { EntityChangeGraph } from "../structures/entity-change-graph";
 
+/**
+ * Sorts accepted mutations so that each runs after the ones accepting the prerequisites of its changes
+ * (see {@link EntityChangeGraph.linkPrerequisites}).
+ */
 export function sortAcceptedMutationsByDependency(
     acceptedMutations: readonly AcceptedEntityMutation[],
-    mutatedEntities: EntityChangeGraph,
+    changeGraph: EntityChangeGraph,
 ): AcceptedEntityMutation[] {
     const graph = new Map<AcceptedEntityMutation, AcceptedEntityMutation[]>();
     const inDegree = new Map<AcceptedEntityMutation, number>();
@@ -14,8 +19,16 @@ export function sortAcceptedMutationsByDependency(
     }
 
     for (const acceptedMutation of acceptedMutations) {
-        for (const dependency of mutatedEntities.getMutatorDependencies(acceptedMutation.getMutator())) {
-            if (dependency === acceptedMutation.getMutator()) {
+        const mutator = acceptedMutation.getMutator();
+        const dependencies = unique(
+            changeGraph
+                .getChangesAcceptedBy(mutator)
+                .flatMap(change => change.getPrerequisites())
+                .map(prerequisite => prerequisite.getAcceptedBy()),
+        );
+
+        for (const dependency of dependencies) {
+            if (dependency === undefined || dependency === mutator) {
                 continue;
             }
 

@@ -28,7 +28,13 @@ function addInboundDeletions(context: EntityMutationContext, parent: EntityChang
                 entityId = entityToId(relatedSchema, relatedEntity);
 
                 if (!context.getNextCache().has(relatedSchema, relatedEntity)) {
-                    change = new EntityChange(EntityChangeType.Delete, relatedSchema, entityId);
+                    change = new EntityChange(
+                        EntityChangeType.Delete,
+                        relatedSchema,
+                        entityId,
+                        undefined,
+                        relatedEntity,
+                    );
                 }
 
                 const mutatedEntity = new EntityChangeNode(relatedSchema, relatedSelection, entityId, change);
@@ -84,7 +90,12 @@ function createSaveChangeNode(
             changeType = EntityChangeType.Update;
         }
 
-        changes.set(entity, changeType === undefined ? undefined : new EntityChange(changeType, schema, entityId));
+        changes.set(
+            entity,
+            changeType === undefined
+                ? undefined
+                : new EntityChange(changeType, schema, entityId, entity, previousEntity),
+        );
     }
 
     return new EntityChangeNode(schema, selection, entityId, changes.get(entity));
@@ -161,7 +172,13 @@ function addRelatedSaves(
                         relatedEntity,
                         changeType === undefined
                             ? undefined
-                            : new EntityChange(changeType, relatedSchema, entityToId(relatedSchema, relatedEntity)),
+                            : new EntityChange(
+                                  changeType,
+                                  relatedSchema,
+                                  entityToId(relatedSchema, relatedEntity),
+                                  relatedEntity,
+                                  previousRelatedEntity,
+                              ),
                     );
                 }
 

@@ -1,18 +1,23 @@
-import { entitiesToQuery, getDefaultSelection } from "@entity-space/elements";
+import { entitiesToQuery, Entity, getDefaultSelection } from "@entity-space/elements";
 import { EntityServiceContainer } from "../../entity-service-container";
+import { EntityMutationOptions } from "../../execution-arguments.interface";
 import { EntityMutator } from "../components/entity-mutator";
 import { AcceptedEntityMutation } from "../structures/accepted-entity-mutation";
 import { EntityMutation } from "../structures/entity-mutation";
 import { EntityMutationContext } from "../structures/entity-mutation-context";
 import { PlannedEntityMutation } from "../structures/planned-entity-mutation";
+import { executePlannedMutation } from "./execute-planned-mutation.fn";
 import { generatePathedMutators } from "./generate-pathed-mutators.fn";
 import { sortAcceptedMutationsByDependency } from "./sort-accepted-mutations-by-dependency.fn";
 import { toEntityChangeGraph } from "./to-entity-change-graph.fn";
 
-export function planMutation(
+export function planMutation<T = Entity[]>(
     services: EntityServiceContainer,
     mutation: EntityMutation,
-): PlannedEntityMutation | undefined {
+    options: EntityMutationOptions,
+): PlannedEntityMutation<T> {
+    const execute = (plannedMutation: PlannedEntityMutation<T>) =>
+        executePlannedMutation(services, plannedMutation, options);
     const context = new EntityMutationContext();
     const schema = mutation.getSchema();
     const nextQuery = entitiesToQuery(
@@ -33,11 +38,11 @@ export function planMutation(
         context.getPreviousCache().upsertQuery(previousQuery, previousEntities);
     }
 
-    const mutatedEntities = toEntityChangeGraph(mutation, context);
+    const changeGraph = toEntityChangeGraph(mutation, context);
 
-    if (!mutatedEntities.hasOpenChanges()) {
-        return undefined;
-        // return context.getNextCache().query(nextQuery);
+    if (!changeGraph.hasOpenChanges()) {
+        // nothing to change
+        return new PlannedEntityMutation(mutation, changeGraph, [], context, execute);
     }
 
     // get all mutators
@@ -50,7 +55,7 @@ export function planMutation(
     const allAccepted: AcceptedEntityMutation[] = [];
 
     for (const mutator of mutators) {
-        const accepted = mutator.accept(mutatedEntities);
+        const accepted = mutator.accept(changeGraph);
 
         if (!accepted) {
             continue;
@@ -58,18 +63,17 @@ export function planMutation(
 
         allAccepted.push(accepted);
 
-        if (!mutatedEntities.hasOpenChanges()) {
+        if (!changeGraph.hasOpenChanges()) {
             break;
         }
     }
 
-    if (mutatedEntities.hasOpenChanges()) {
-        const openChanges = mutatedEntities.getOpenChanges();
+    if (changeGraph.hasOpenChanges()) {
+        const openChanges = changeGraph.getOpenChanges();
         throw new Error(`not all mutations have been accepted: ${openChanges.join(", ")}`);
     }
 
-    const allAcceptedSorted = sortAcceptedMutationsByDependency(allAccepted, mutatedEntities);
-    const plannedMutation = new PlannedEntityMutation(mutation, allAcceptedSorted, context);
-
-    return plannedMutation;
+    changeGraph.linkPrerequisites();
+    const allAcceptedSorted = sortAcceptedMutationsByDependency(allAccepted, changeGraph);
+    return new PlannedEntityMutation(mutation, changeGraph, allAcceptedSorted, context, execute);
 }

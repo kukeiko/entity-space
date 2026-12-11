@@ -17,4 +17,4 @@ Invoke these skills when you need to understand the respective area:
 - `entity-space-blueprint`: blueprints, relations, optionality, computed properties
 - `entity-space-sourcing`: sources that load entities
 - `entity-space-hydration`: hydrators
-- `entity-space-mutation`: mutators, changesets, save/sync/delete
+- `entity-space-mutation`: mutators, next/previous, partial success, review before save, save/sync/delete

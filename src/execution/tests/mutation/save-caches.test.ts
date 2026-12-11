@@ -100,4 +100,50 @@ describe("save() can cache entities", () => {
         expect(loadArtistByIdAndNamespace).toHaveBeenCalledTimes(1);
         expect(loadSongsByArtistId).toHaveBeenCalledTimes(1);
     });
+
+    it("when syncing: kept entities are cached, deleted ones removed", async () => {
+        // arrange
+        const sunnexo = facade.construct(ArtistBlueprint, { name: "Sunnexo", id: 2, namespace: "dev" });
+        const metallica = facade.construct(ArtistBlueprint, { name: "Metallica", id: 3, namespace: "dev" });
+        repository.useMusic().useUpdateArtist();
+        repository.useMusic().useDeleteArtist();
+        const loadArtistByIdAndNamespace = repository.useMusic().useLoadArtistsByIdAndNamespace();
+
+        // act
+        await workspace
+            .in(ArtistBlueprint)
+            .cache(true)
+            .sync([{ ...sunnexo, name: "Sunnexo (renamed)" }], [sunnexo, metallica]);
+
+        const kept = await workspace.from(ArtistBlueprint).where({ id: 2, namespace: "dev" }).cache(true).getOne();
+        const deleted = await workspace.from(ArtistBlueprint).where({ id: 3, namespace: "dev" }).cache(true).get();
+
+        // assert
+        expect(loadArtistByIdAndNamespace).not.toHaveBeenCalled();
+        expect(kept.name).toEqual("Sunnexo (renamed)");
+        expect(deleted).toEqual([]);
+    });
+
+    it("only what was persisted: an entity that failed to be deleted stays cached", async () => {
+        // arrange
+        const sunnexo = facade.construct(ArtistBlueprint, { name: "Sunnexo", id: 2, namespace: "dev" });
+        facade
+            .getServices()
+            .for(ArtistBlueprint)
+            .addDeleteOneMutator({
+                delete: () => {
+                    throw new Error("could not delete");
+                },
+            });
+        const loadArtistByIdAndNamespace = repository.useMusic().useLoadArtistsByIdAndNamespace();
+
+        // act
+        const result = await workspace.in(ArtistBlueprint).cache(true).delete(sunnexo);
+        const cached = await workspace.from(ArtistBlueprint).where({ id: 2, namespace: "dev" }).cache(true).getOne();
+
+        // assert
+        expect(result.hasErrors()).toBe(true);
+        expect(loadArtistByIdAndNamespace).not.toHaveBeenCalled();
+        expect(cached).toEqual(sunnexo);
+    });
 });

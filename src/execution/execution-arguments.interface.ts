@@ -57,4 +57,9 @@ export interface EntityMutationCacheOptions {
 
 export interface EntityMutationOptions {
     cache: false | EntityMutationCacheOptions;
+    /**
+     * If true, no further changes are dispatched once a change failed. Otherwise (default), only changes depending
+     * on the failed one are skipped.
+     */
+    stopOnFailure: boolean;
 }

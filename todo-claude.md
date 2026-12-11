@@ -1,0 +1,1 @@
+- path mismatch: entity change error paths support array index access, but our own "Path" does not
