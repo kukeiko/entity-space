@@ -1,6 +1,6 @@
 import { isEnumPrimitive, isPrimitiveOfType, primitiveToString, primitiveTypeToString } from "@entity-space/utils";
 import { Entity } from "./entity";
-import { getDiscriminatedSchemaOfEntity } from "./functions/get-discriminated-schema-of-entity.fn";
+import { findDiscriminatedSchemaOfEntity } from "./functions/get-discriminated-schema-of-entity.fn";
 import { isEntityPrimitiveProperty } from "./schema/entity-primitive-property";
 import { isEntityRelationProperty } from "./schema/entity-relation-property";
 import { EntitySchema } from "./schema/entity-schema";
@@ -15,7 +15,19 @@ export function validateEntity(
     const errors: EntityValidationErrors = {};
 
     if (schema.isUnionSchema()) {
-        schema = getDiscriminatedSchemaOfEntity(schema, entity);
+        const discriminatedSchema = findDiscriminatedSchemaOfEntity(schema, entity);
+
+        if (discriminatedSchema === undefined) {
+            const key = schema.getDiscriminator().getName();
+            const path = pathPrefix ? `${pathPrefix}.${key}` : key;
+            const value = entity[key];
+
+            return {
+                [path]: `value does not match any schema of the union (got ${primitiveToString(value)})`,
+            };
+        }
+
+        schema = discriminatedSchema;
     }
 
     const properties = schema.getPropertyRecord();

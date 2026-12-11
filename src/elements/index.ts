@@ -58,6 +58,7 @@ export * from "./entity/schema/entity-relation-property";
 export * from "./entity/schema/entity-schema";
 export * from "./entity/select-entity-type";
 export * from "./entity/to-entity-pairs.fn";
+export * from "./entity/entity-validation-error";
 export * from "./entity/validate-entity.fn";
 export * from "./query/entity-page";
 export * from "./query/entity-page-shape";

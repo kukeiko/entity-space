@@ -1,4 +1,4 @@
-import { enumToPrimitive } from "@entity-space/utils";
+import { enumToPrimitive, literalToPrimitive } from "@entity-space/utils";
 import { describe, expect, it } from "vitest";
 import { Entity } from "./entity";
 import { ContainerType } from "./schema/entity-property";
@@ -121,5 +121,46 @@ describe(validateEntity, () => {
 
         // assert
         expect(actual).toEqual(expected);
+    });
+
+    describe("union schemas", () => {
+        const cat = new EntitySchema("cat")
+            .addPrimitive("type", literalToPrimitive("cat"), { discriminator: true })
+            .addPrimitive("meows", Boolean);
+
+        const dog = new EntitySchema("dog")
+            .addPrimitive("type", literalToPrimitive("dog"), { discriminator: true })
+            .addPrimitive("barks", Boolean);
+
+        const animal = new EntitySchema("animal").addPrimitive("type", String, { discriminator: true });
+        animal.setSchemas([cat, dog]);
+
+        const owner = new EntitySchema("owner").addRelation("pet", animal);
+
+        it("should validate against the discriminated schema", () => {
+            // arrange
+            const entity: Entity = { type: "dog", barks: "loudly" };
+            const expected: EntityValidationErrors = { barks: 'value is not of type boolean (got "loudly")' };
+
+            // act
+            const actual = validateEntity(animal, entity);
+
+            // assert
+            expect(actual).toEqual(expected);
+        });
+
+        it("should return an error instead of throwing if no schema matches the discriminator", () => {
+            // arrange
+            const entity: Entity = { pet: { type: "bird", flies: true } };
+            const expected: EntityValidationErrors = {
+                "pet.type": 'value does not match any schema of the union (got "bird")',
+            };
+
+            // act
+            const actual = validateEntity(owner, entity);
+
+            // assert
+            expect(actual).toEqual(expected);
+        });
     });
 });

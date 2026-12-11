@@ -1,8 +1,15 @@
-import { entitiesToQuery, Entity, getDefaultSelection } from "@entity-space/elements";
+import {
+    entitiesToQuery,
+    Entity,
+    EntityValidationError,
+    getDefaultSelection,
+    validateEntity,
+} from "@entity-space/elements";
 import { EntityServiceContainer } from "../../entity-service-container";
 import { EntityMutationOptions } from "../../execution-arguments.interface";
 import { EntityMutator } from "../components/entity-mutator";
 import { AcceptedEntityMutation } from "../structures/accepted-entity-mutation";
+import { EntityChangeGraph } from "../structures/entity-change-graph";
 import { EntityMutation } from "../structures/entity-mutation";
 import { EntityMutationContext } from "../structures/entity-mutation-context";
 import { PlannedEntityMutation } from "../structures/planned-entity-mutation";
@@ -10,6 +17,21 @@ import { executePlannedMutation } from "./execute-planned-mutation.fn";
 import { generatePathedMutators } from "./generate-pathed-mutators.fn";
 import { sortAcceptedMutationsByDependency } from "./sort-accepted-mutations-by-dependency.fn";
 import { toEntityChangeGraph } from "./to-entity-change-graph.fn";
+
+function validateNextEntities(mutation: EntityMutation): EntityValidationError[] {
+    const schema = mutation.getSchema();
+    const validationErrors: EntityValidationError[] = [];
+
+    for (const entity of mutation.getNextEntities()) {
+        const errors = validateEntity(schema, entity);
+
+        if (errors !== undefined) {
+            validationErrors.push(new EntityValidationError(schema, entity, errors));
+        }
+    }
+
+    return validationErrors;
+}
 
 export function planMutation<T = Entity[]>(
     services: EntityServiceContainer,
@@ -20,6 +42,15 @@ export function planMutation<T = Entity[]>(
         executePlannedMutation(services, plannedMutation, options);
     const context = new EntityMutationContext();
     const schema = mutation.getSchema();
+
+    // validated before anything is written to the caches, as invalid entities could break them
+    const validationErrors = validateNextEntities(mutation);
+
+    if (validationErrors.length) {
+        const emptyChangeGraph = new EntityChangeGraph(schema, mutation.getSelection() ?? {}, []);
+        return new PlannedEntityMutation(mutation, emptyChangeGraph, [], context, execute, validationErrors);
+    }
+
     const nextQuery = entitiesToQuery(
         mutation.getSchema(),
         mutation.getNextEntities(),

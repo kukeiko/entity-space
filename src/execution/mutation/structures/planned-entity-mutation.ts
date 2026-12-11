@@ -1,4 +1,11 @@
-import { entitiesToQuery, Entity, EntitySchema, EntitySelection, getDefaultSelection } from "@entity-space/elements";
+import {
+    entitiesToQuery,
+    Entity,
+    EntitySchema,
+    EntitySelection,
+    EntityValidationError,
+    getDefaultSelection,
+} from "@entity-space/elements";
 import { isDefined, unique } from "@entity-space/utils";
 import { map, Observable, startWith, Subject } from "rxjs";
 import { AcceptedEntityMutation } from "./accepted-entity-mutation";
@@ -21,12 +28,14 @@ export class PlannedEntityMutation<T = Entity[]> {
         acceptedMutations: readonly AcceptedEntityMutation[],
         context: EntityMutationContext,
         executeFn: (plannedMutation: PlannedEntityMutation<T>) => Promise<void>,
+        validationErrors: readonly EntityValidationError[] = [],
     ) {
         this.#mutation = mutation;
         this.#changeGraph = changeGraph;
         this.#acceptedMutations = acceptedMutations;
         this.#context = context;
         this.#executeFn = executeFn;
+        this.#validationErrors = validationErrors;
     }
 
     readonly #mutation: EntityMutation;
@@ -34,6 +43,7 @@ export class PlannedEntityMutation<T = Entity[]> {
     readonly #acceptedMutations: readonly AcceptedEntityMutation[];
     readonly #context: EntityMutationContext;
     readonly #executeFn: (plannedMutation: PlannedEntityMutation<T>) => Promise<void>;
+    readonly #validationErrors: readonly EntityValidationError[];
     readonly #changed = new Subject<void>();
     #isExecuted = false;
 
@@ -109,6 +119,11 @@ export class PlannedEntityMutation<T = Entity[]> {
     }
 
     getNextEntities(): Entity[] {
+        if (this.hasValidationErrors()) {
+            // nothing was written to the caches
+            return this.#mutation.getNextEntities().slice();
+        }
+
         const nextIds = this.#getNextRootIds();
 
         if (!nextIds.length) {
@@ -119,6 +134,11 @@ export class PlannedEntityMutation<T = Entity[]> {
     }
 
     getPreviousEntities(): Entity[] {
+        if (this.hasValidationErrors()) {
+            // nothing was written to the caches
+            return (this.#mutation.getPreviousEntities() ?? []).slice();
+        }
+
         const previousIds = [...this.#getNextRootIds(), ...(this.#mutation.getPreviousEntities() ?? [])];
 
         if (!previousIds.length) {
@@ -133,12 +153,26 @@ export class PlannedEntityMutation<T = Entity[]> {
 
     getErrors(): Error[] {
         // the same error is shared by multiple changes if e.g. a batch mutator threw
-        return unique(
+        const changeErrors = unique(
             this.#changeGraph
                 .getChangesFlat()
                 .map(change => change.getError())
                 .filter(isDefined),
         );
+
+        return [...this.#validationErrors, ...changeErrors];
+    }
+
+    /**
+     * Next entities that don't match their schema. If there are any, no changes are planned and {@link execute}
+     * dispatches nothing.
+     */
+    getValidationErrors(): readonly EntityValidationError[] {
+        return this.#validationErrors;
+    }
+
+    hasValidationErrors(): boolean {
+        return this.#validationErrors.length > 0;
     }
 
     /**
@@ -153,7 +187,9 @@ export class PlannedEntityMutation<T = Entity[]> {
         this.#isExecuted = true;
 
         try {
-            await this.#executeFn(this);
+            if (!this.hasValidationErrors()) {
+                await this.#executeFn(this);
+            }
         } finally {
             this.#changed.complete();
         }

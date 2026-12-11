@@ -63,6 +63,14 @@ Mutator types (`EntityMutatorType`): `create`, `update`, `delete`, and `save`. R
 
 `EntityMutation` → `planMutation()` → `PlannedEntityMutation` → `execute()` → `executePlannedMutation()` → `ExecutedEntityMutation`.
 
+### 0. Validation
+
+Before anything else, every `next` root is checked against the schema with `validateEntity`, nested related entities included. `previous` is not validated, so neither is `delete()`. Validation runs after the builder's `assignTemporaryIds`/`writeRelationJoins`. If any root is invalid, the whole mutation fails:
+
+- The caches are not filled and no changes are planned. `prepare*()` doesn't throw, even if no mutator would accept the changes.
+- `getErrors()` holds one `EntityValidationError` per invalid root (`getEntity()`, `getErrors()`: a path → message record).
+- `execute()` dispatches nothing and writes nothing to the user cache. `next`/`previous` are returned as given, with temporary Ids, so the end user can fix `next` and feed both back in.
+
 ### 1. Planning context
 
 `EntityMutationContext` (internal; not the context mutators see) holds two `EntityCache`s. `nextCache` is filled with `next`; `previousCache` is filled with `previous` and always reflects the persisted state.
