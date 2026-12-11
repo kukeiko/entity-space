@@ -32,6 +32,17 @@ Blueprint property helpers describe primitive properties and entity relations. P
 
 Both kinds of relation can be arrays. Embedded relations can be optional and/or nullable. Joined relations are optional and can be nullable.
 
+### Direction (inbound / outbound)
+
+- Outbound: the owning entity holds the join value (e.g. `foo.barId` → `bar.id`), so the related entity is mutated first. Inbound: the related entity holds it (e.g. `foo.id` → `bar.fooId`), so it is owned by the entity: it is deleted with it, and evicted from the cache when removed from it.
+- Embedded relations are always inbound.
+- For joined relations, the direction is set explicitly with the `outbound` / `inbound` blueprint options, or inferred from the join paths: joining to the related Id → outbound, joining from the own Id → inbound. If both sides are Ids, the side whose last join path is creatable holds the join value.
+- If the direction can't be inferred, it must be set explicitly.
+
+## Validation
+
+`EntitySchemaBuilder` (triggered by the first use of `EntitySchemaCatalog`) collects errors caused by invalid blueprints, including joined relations whose direction can't be determined, and throws them as one error listing each affected `Schema.property`. Errors are thrown after each build step (schemas, primitives, relations incl. directions, union relations, computed) so that an invalid property doesn't cause follow-up errors.
+
 ## Computed properties
 
 `EntityBlueprint.computed(...)` registers a selection to compute, its required selection, and a function that computes it. Blueprint registration must happen first.

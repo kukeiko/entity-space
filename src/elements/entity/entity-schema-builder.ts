@@ -23,6 +23,7 @@ import {
     IdAttribute,
     toContainerType,
 } from "./blueprint/entity-blueprint-property";
+import { EntitySchemaBuildErrors } from "./entity-schema-build-errors";
 import { EntityComputedProperties } from "./schema/entity-computed-properties";
 import { EntityPrimitiveProperty } from "./schema/entity-primitive-property";
 import { ContainerType } from "./schema/entity-property";
@@ -111,18 +112,34 @@ function getUnionRelations(schemas: readonly EntitySchema[]): Record<string, Ent
 export class EntitySchemaBuilder {
     #blueprintMetadata = new Map<Class | Class[], EntityBlueprintMetadata>();
     readonly #schemas = new Map<Class | Class[], EntitySchema>();
+    readonly #errors = new EntitySchemaBuildErrors();
 
     addFromRegisteredBlueprints(): void {
         this.#blueprintMetadata = getAllEntityBlueprintMetadata();
     }
 
+    /**
+     * Builds the schemas from the blueprints. Errors caused by invalid blueprints are collected and thrown together as
+     * one error. Since later steps depend on the earlier ones, collected errors are thrown after each step so that an
+     * invalid property doesn't cause follow-up errors.
+     */
     build(): Map<Class | Class[], EntitySchema> {
-        this.#createEmptySchemas();
-        this.#buildConcreteSchemaPrimitives();
-        this.#buildUnionSchemaPrimitives();
-        this.#buildConcreteSchemaRelations();
-        this.#buildUnionSchemaRelations();
-        this.#buildComputed();
+        const steps = [
+            () => this.#createEmptySchemas(),
+            () => this.#buildConcreteSchemaPrimitives(),
+            () => this.#buildUnionSchemaPrimitives(),
+            () => {
+                this.#buildConcreteSchemaRelations();
+                this.#assertConcreteSchemaRelationDirections();
+            },
+            () => this.#buildUnionSchemaRelations(),
+            () => this.#buildComputed(),
+        ];
+
+        for (const step of steps) {
+            step();
+            this.#errors.throwIfAny();
+        }
 
         return new Map(this.#schemas.entries());
     }
@@ -147,7 +164,9 @@ export class EntitySchemaBuilder {
             const schemas = blueprints.map(blueprint => this.#schemas.get(blueprint));
 
             if (!schemas.every(isNotNullsy)) {
-                throw new Error("a union schema contains blueprints that don't exist");
+                const location = metadata.name ?? blueprints.map(blueprint => blueprint.name).join(",");
+                this.#errors.add(location, "a union schema contains blueprints that are not registered");
+                continue;
             }
 
             const name = metadata.name ?? schemas.map(schema => schema.getName()).join(",");
@@ -182,24 +201,27 @@ export class EntitySchemaBuilder {
             const isCompositeId = Object.keys(ids).length > 1;
 
             for (const [name, property] of Object.entries(primitives)) {
-                if (!isPrimitiveType(property.valueType)) {
-                    throw new Error(`expected valueType of property ${schema}.${name} to be a primitive`);
-                }
+                this.#errors.run(`${schema.getName()}.${name}`, () => {
+                    if (!isPrimitiveType(property.valueType)) {
+                        throw new Error(`expected valueType to be a primitive`);
+                    }
 
-                schema.addPrimitive(name, property.valueType, {
-                    container: toContainerType(property),
-                    creatable: hasAttribute("creatable", property) || !hasAttribute("readonly", property),
-                    dtoName: hasAttribute("dto", property) ? property.dto : undefined,
-                    nullable: hasAttribute("nullable", property),
-                    optional: hasAttribute("optional", property),
-                    readonly: hasAttribute("readonly", property),
-                    unique: hasAttribute("id", property) && !isCompositeId ? true : hasAttribute("unique", property),
-                    discriminator: hasAttribute("discriminator", property),
+                    schema.addPrimitive(name, property.valueType, {
+                        container: toContainerType(property),
+                        creatable: hasAttribute("creatable", property) || !hasAttribute("readonly", property),
+                        dtoName: hasAttribute("dto", property) ? property.dto : undefined,
+                        nullable: hasAttribute("nullable", property),
+                        optional: hasAttribute("optional", property),
+                        readonly: hasAttribute("readonly", property),
+                        unique:
+                            hasAttribute("id", property) && !isCompositeId ? true : hasAttribute("unique", property),
+                        discriminator: hasAttribute("discriminator", property),
+                    });
                 });
             }
 
             if (Object.keys(ids).length) {
-                schema.setId(toPaths(Object.keys(ids)));
+                this.#errors.run(schema.getName(), () => schema.setId(toPaths(Object.keys(ids))));
             }
         }
     }
@@ -214,23 +236,27 @@ export class EntitySchemaBuilder {
             const primitives = getUnionPrimitives(schemas);
 
             for (const [name, primitive] of Object.entries(primitives)) {
-                schema.addPrimitive(name, primitive.getPrimitiveType(), {
-                    container: primitive.isContainer() ? ContainerType.Array : undefined,
-                    creatable: primitive.isCreatable(),
-                    dtoName: primitive.getDtoName(),
-                    nullable: primitive.isNullable(),
-                    optional: primitive.isOptional(),
-                    readonly: primitive.isReadonly(),
-                    unique: primitive.isUnique(),
-                    // [todo] ❌ figure out what to do with the discriminators, as they are different for each concrete schema.
-                    // maybe we could create an enumeration property?
-                    // discriminator:  hasAttribute("discriminator", property),
-                });
+                this.#errors.run(`${schema.getName()}.${name}`, () =>
+                    schema.addPrimitive(name, primitive.getPrimitiveType(), {
+                        container: primitive.isContainer() ? ContainerType.Array : undefined,
+                        creatable: primitive.isCreatable(),
+                        dtoName: primitive.getDtoName(),
+                        nullable: primitive.isNullable(),
+                        optional: primitive.isOptional(),
+                        readonly: primitive.isReadonly(),
+                        unique: primitive.isUnique(),
+                        // [todo] ❌ figure out what to do with the discriminators, as they are different for each concrete schema.
+                        // maybe we could create an enumeration property?
+                        // discriminator:  hasAttribute("discriminator", property),
+                    }),
+                );
             }
 
-            const [discriminatorName, discriminatorPrimitive] = getUnionDiscriminator(schemas);
-            schema.addPrimitive(discriminatorName, discriminatorPrimitive, { discriminator: true });
-            schema.setId(getUnionIdPaths(schemas));
+            this.#errors.run(schema.getName(), () => {
+                const [discriminatorName, discriminatorPrimitive] = getUnionDiscriminator(schemas);
+                schema.addPrimitive(discriminatorName, discriminatorPrimitive, { discriminator: true });
+                schema.setId(getUnionIdPaths(schemas));
+            });
         }
     }
 
@@ -257,48 +283,70 @@ export class EntitySchemaBuilder {
             }
 
             for (const [name, property] of Object.entries(embeddedEntities)) {
-                if (!isEntityBlueprint(property.valueType)) {
-                    throw new Error(`valueType of property ${name} is not a blueprint`);
-                }
-
-                const relatedSchema = this.#schemas.get(property.valueType);
-
-                if (relatedSchema === undefined) {
-                    throw new Error("related schema not found");
-                }
-
-                schema.addRelation(name, relatedSchema, {
-                    relationshipType: property.relationshipType,
-                    container: toContainerType(property),
-                    dtoName: hasAttribute("dto", property) ? property.dto : undefined,
-                    nullable: hasAttribute("nullable", property),
-                    optional: hasAttribute("optional", property),
-                    readonly: hasAttribute("readonly", property),
-                    creatable: hasAttribute("creatable", property) || !hasAttribute("readonly", property),
-                });
+                this.#errors.run(`${schema.getName()}.${name}`, () =>
+                    schema.addRelation(name, this.#getRelatedSchema(property), {
+                        relationshipType: property.relationshipType,
+                        container: toContainerType(property),
+                        dtoName: hasAttribute("dto", property) ? property.dto : undefined,
+                        nullable: hasAttribute("nullable", property),
+                        optional: hasAttribute("optional", property),
+                        readonly: hasAttribute("readonly", property),
+                        creatable: hasAttribute("creatable", property) || !hasAttribute("readonly", property),
+                    }),
+                );
             }
 
             for (const [name, property] of Object.entries(joinedEntities)) {
-                if (!isEntityBlueprint(property.valueType)) {
-                    throw new Error(`valueType of property ${name} is not a blueprint`);
-                }
+                this.#errors.run(`${schema.getName()}.${name}`, () =>
+                    schema.addRelation(name, this.#getRelatedSchema(property), {
+                        relationshipType: property.relationshipType,
+                        container: toContainerType(property),
+                        dtoName: hasAttribute("dto", property) ? property.dto : undefined,
+                        joinFrom: this.#toJoinFromPath(property, properties),
+                        joinTo: this.#toJoinToPath(property),
+                        nullable: hasAttribute("nullable", property),
+                        optional: hasAttribute("optional", property),
+                        outbound:
+                            hasAttribute("outbound", property) ||
+                            (hasAttribute("inbound", property) ? false : undefined),
+                    }),
+                );
+            }
+        }
+    }
 
-                const relatedSchema = this.#schemas.get(property.valueType);
+    #getRelatedSchema(property: BlueprintProperty & EntityAttribute): EntitySchema {
+        if (!isEntityBlueprint(property.valueType)) {
+            throw new Error(`valueType is not a blueprint`);
+        }
 
-                if (relatedSchema === undefined) {
-                    throw new Error("related schema not found");
-                }
+        const relatedSchema = this.#schemas.get(property.valueType);
 
-                schema.addRelation(name, relatedSchema, {
-                    relationshipType: property.relationshipType,
-                    container: toContainerType(property),
-                    dtoName: hasAttribute("dto", property) ? property.dto : undefined,
-                    joinFrom: this.#toJoinFromPath(property, properties),
-                    joinTo: this.#toJoinToPath(property),
-                    nullable: hasAttribute("nullable", property),
-                    optional: hasAttribute("optional", property),
-                    outbound:
-                        hasAttribute("outbound", property) || (hasAttribute("inbound", property) ? false : undefined),
+        if (relatedSchema === undefined) {
+            throw new Error("related schema not found, is its blueprint registered?");
+        }
+
+        return relatedSchema;
+    }
+
+    /**
+     * Joined relations need to know their direction (inbound / outbound), e.g. to know which side of the join to write
+     * or which related entities to delete. It is checked here so that invalid blueprints are reported when building
+     * the schemas instead of failing later at runtime.
+     */
+    #assertConcreteSchemaRelationDirections(): void {
+        for (const [blueprint, schema] of this.#schemas) {
+            if (Array.isArray(blueprint)) {
+                continue;
+            }
+
+            for (const relation of schema.getRelations()) {
+                this.#errors.run(relation.getNameWithSchema(), () => {
+                    const error = relation.getDirectionError();
+
+                    if (error !== undefined) {
+                        throw new Error(error);
+                    }
                 });
             }
         }
@@ -317,44 +365,49 @@ export class EntitySchemaBuilder {
             for (const [name, relation] of Object.entries(relations)) {
                 const relatedSchema = relation.getRelatedSchema();
 
-                if (relation.isEmbedded()) {
-                    schema.addRelation(name, relatedSchema, {
-                        container: relation.isArray() ? ContainerType.Array : undefined,
-                        dtoName: relation.getDtoName(),
-                        nullable: relation.isNullable(),
-                        optional: relation.isOptional(),
-                        readonly: relation.isReadonly(),
-                        creatable: relation.isCreatable(),
-                    });
-                } else {
-                    schema.addRelation(name, relatedSchema, {
-                        relationshipType: RelationshipType.Joined,
-                        container: relation.isArray() ? ContainerType.Array : undefined,
-                        dtoName: relation.getDtoName(),
-                        joinFrom: relation.getJoinFrom(),
-                        joinTo: relation.getJoinTo(),
-                        nullable: relation.isNullable(),
-                        optional: relation.isOptional(),
-                        outbound: relation.isOutbound(),
-                    });
-                }
+                this.#errors.run(`${schema.getName()}.${name}`, () => {
+                    if (relation.isEmbedded()) {
+                        schema.addRelation(name, relatedSchema, {
+                            container: relation.isArray() ? ContainerType.Array : undefined,
+                            dtoName: relation.getDtoName(),
+                            nullable: relation.isNullable(),
+                            optional: relation.isOptional(),
+                            readonly: relation.isReadonly(),
+                            creatable: relation.isCreatable(),
+                        });
+                    } else {
+                        schema.addRelation(name, relatedSchema, {
+                            relationshipType: RelationshipType.Joined,
+                            container: relation.isArray() ? ContainerType.Array : undefined,
+                            dtoName: relation.getDtoName(),
+                            joinFrom: relation.getJoinFrom(),
+                            joinTo: relation.getJoinTo(),
+                            nullable: relation.isNullable(),
+                            optional: relation.isOptional(),
+                            outbound: relation.isOutbound(),
+                        });
+                    }
+                });
             }
         }
     }
 
     #buildComputed(): void {
         for (const [blueprint, metadata] of this.#blueprintMetadata) {
+            const schema = this.#schemas.get(blueprint);
+
+            if (!schema) {
+                // the union schema could not be created, which has already been reported
+                continue;
+            }
+
             for (const computed of metadata.computed) {
-                const schema = this.#schemas.get(blueprint);
-
-                if (!schema) {
-                    throw new Error("bad library");
-                }
-
-                const selection = unpackSelectionWithoutDefault(schema, computed.select);
-                const requires = unpackSelectionWithoutDefault(schema, computed.requires ?? {});
-                const computedProperties = new EntityComputedProperties(selection, requires, computed.compute);
-                schema.addComputedProperties(computedProperties);
+                this.#errors.run(`${schema.getName()} (computed)`, () => {
+                    const selection = unpackSelectionWithoutDefault(schema, computed.select);
+                    const requires = unpackSelectionWithoutDefault(schema, computed.requires ?? {});
+                    const computedProperties = new EntityComputedProperties(selection, requires, computed.compute);
+                    schema.addComputedProperties(computedProperties);
+                });
             }
         }
     }

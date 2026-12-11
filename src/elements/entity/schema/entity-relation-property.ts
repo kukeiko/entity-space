@@ -134,11 +134,41 @@ export class EntityRelationProperty extends EntityProperty {
         return this.#options.joinsToId;
     }
 
+    /**
+     * Embedded relations are always inbound, as the embedded entities are owned by the entity they are embedded in.
+     * For joined relations, the direction is either explicitly defined via the "outbound" / "inbound" blueprint
+     * attribute or inferred from the join paths.
+     */
     isOutbound(): boolean {
+        const direction = this.#inferDirection();
+
+        if (direction.error !== undefined) {
+            throw new Error(`relation ${this.getNameWithSchema()}: ${direction.error}`);
+        }
+
+        return direction.outbound;
+    }
+
+    isInbound(): boolean {
+        return !this.isOutbound();
+    }
+
+    /**
+     * Returns why the direction (inbound / outbound) of this relation could not be determined, or undefined if it could.
+     */
+    getDirectionError(): string | undefined {
+        return this.#inferDirection().error;
+    }
+
+    #inferDirection(): { outbound: boolean; error?: undefined } | { outbound?: undefined; error: string } {
+        const error = (reason: string) => ({
+            error: `could not determine if relation is outbound (${reason}), add "outbound" or "inbound" to it`,
+        });
+
         if (this.#options.outbound !== undefined) {
-            return this.#options.outbound === true;
-        } else if (!this.isJoined()) {
-            throw new Error(`relation ${this.getNameWithSchema()} is not a joined relation`);
+            return { outbound: this.#options.outbound === true };
+        } else if (this.isEmbedded()) {
+            return { outbound: false };
         } else if (this.joinsToId() && this.joinsFromId()) {
             const lastJoinFrom = this.getJoinFrom().at(-1)!;
             const lastJoinTo = this.getJoinTo().at(-1)!;
@@ -146,25 +176,21 @@ export class EntityRelationProperty extends EntityProperty {
             const isLastJoinToCreatable = this.getRelatedSchema().getPrimitive(lastJoinTo.valueOf()).isCreatable();
 
             if (isLastJoinFromCreatable && isLastJoinToCreatable) {
-                throw new Error(`could not determine if relation ${this.getNameWithSchema()} is outbound`);
+                return error("both sides join on creatable Ids");
             } else if (isLastJoinFromCreatable) {
-                return true;
+                return { outbound: true };
             } else if (isLastJoinToCreatable) {
-                return false;
+                return { outbound: false };
             } else {
-                throw new Error(`could not determine if relation ${this.getNameWithSchema()} is outbound`);
+                return error("neither side joins on a creatable Id");
             }
         } else if (this.joinsToId()) {
-            return true;
+            return { outbound: true };
         } else if (this.joinsFromId()) {
-            return false;
+            return { outbound: false };
         } else {
-            throw new Error(`could not determine if relation ${this.getNameWithSchema()} is outbound`);
+            return error("neither side joins on an Id");
         }
-    }
-
-    isInbound(): boolean {
-        return !this.isOutbound();
     }
 
     override readValue<T extends Entity | Entity[] | undefined | null>(entity: Entity): T {
