@@ -3,6 +3,7 @@ import {
     Entity,
     entityHasId,
     EntityMap,
+    EntityRelationProperty,
     EntityRelationSelection,
     EntitySchema,
     isNewEntity,
@@ -130,7 +131,9 @@ async function dispatch(
 /**
  * Pairs dispatched with returned entities to find out which ones were persisted. Records entities with an accepted
  * change that were neither returned nor failed as failures, and collects created entities so their temporary Ids
- * can be replaced.
+ * can be replaced. Returned versions of failed entities are ignored, as failing an entity means it was not persisted.
+ *
+ * @param parent the persisted entity the dispatched ones are related to, and the relation they are related by
  */
 function toUpsertOutcome(
     args: {
@@ -143,25 +146,36 @@ function toUpsertOutcome(
     selection: EntityRelationSelection,
     dispatched: readonly Entity[],
     returned: readonly Entity[],
+    parent?: { relation: EntityRelationProperty; entity: Entity },
 ): UpsertOutcome {
     // Collects what to write to the two caches afterwards: "next" is the state the user wants, "previous" is the state
     // that is known to be persisted.
     const outcome: UpsertOutcome = { next: [], previous: [] };
 
     // Step 1: pair every dispatched entity with the entity the mutator returned for it (if any).
-    // failed entities are excluded from pairing so they can't be matched with the returned version of another one
+    // failed entities are paired last so they can't be matched with the returned version of another one
     const failed = dispatched.filter(entity => args.failures.has(schema, entity));
-    const pairs: [Entity, Entity | undefined][] = [
-        ...toEntityPairs(
-            schema,
-            dispatched.filter(entity => !failed.includes(entity)),
-            returned,
-        ),
-        // failed entities are paired with "nothing returned"
-        ...failed.map(entity => [entity, undefined] as [Entity, undefined]),
-    ];
+    const pairs = toEntityPairs(
+        schema,
+        dispatched.filter(entity => !failed.includes(entity)),
+        returned,
+    );
     // remember which returned entities got paired, so we can find the extra ones at the end (step 5)
     const paired = new Set(pairs.map(([, returnedEntity]) => returnedEntity).filter(isDefined));
+
+    // A mutator may return an entity even though it failed it (e.g. a one-entity mutator has to return something).
+    // Those returned versions are paired with the failed entities so step 5 doesn't take them as persisted.
+    // [todo] ❓ a failed create the mutator did not return can absorb an additional entity returned on the same level
+    const remaining = returned.filter(entity => !paired.has(entity));
+
+    for (const [, returnedEntity] of toEntityPairs(schema, failed, remaining)) {
+        if (returnedEntity !== undefined) {
+            paired.add(returnedEntity);
+        }
+    }
+
+    // failed entities are paired with "nothing returned"
+    pairs.push(...failed.map(entity => [entity, undefined] as [Entity, undefined]));
 
     for (const [dispatchedEntity, returnedEntity] of pairs) {
         // Step 2: a dispatched entity that came back empty without being reported as failed is a silent failure of
@@ -178,7 +192,19 @@ function toUpsertOutcome(
         // Step 3: failed / not returned entities were not persisted
         if (returnedEntity === undefined || args.failures.has(schema, dispatchedEntity)) {
             // not persisted: next keeps what the user wants, previous keeps what was persisted before
-            outcome.next.push(dispatchedEntity);
+            const nextEntity = { ...dispatchedEntity };
+
+            if (parent !== undefined && parent.relation.isInbound()) {
+                // the dispatched entity still holds the join value of its parent as dispatched, which is a temporary
+                // Id if the parent was just created. Without the persisted parent's join value, it would no longer be
+                // related to its parent in the next cache.
+                // [todo] ❓ alternative: apply created Ids (upsertCreated) only after writing the outcome to the next
+                // cache, so that EntityStore.updateJoins() fixes stale join values. Not done for now since it relies
+                // on ordering and on upsertQuery()'s eviction.
+                parent.relation.writeJoin(parent.entity, nextEntity);
+            }
+
+            outcome.next.push(nextEntity);
             const previousEntity = entityHasId(schema, dispatchedEntity)
                 ? args.previousCache.get(schema, dispatchedEntity)
                 : undefined;
@@ -214,6 +240,7 @@ function toUpsertOutcome(
                 relatedSelection,
                 relation.readValueAsArray(dispatchedEntity),
                 relation.readValueAsArray(returnedEntity),
+                { relation, entity: returnedEntity },
             );
 
             // the recursion above must run regardless (it records failures and created entities), but the mutator
@@ -243,8 +270,8 @@ function toUpsertOutcome(
         outcome.previous.push(previousEntity);
     }
 
-    // Step 5: entities the mutator returned in addition to the dispatched ones
-    // (e.g. side effects); they are taken as persisted and go into both caches unchanged
+    // Step 5: entities the mutator returned in addition to the dispatched ones (neither paired with a persisted nor
+    // with a failed one, e.g. side effects); they are taken as persisted and go into both caches unchanged
     const additional = returned.filter(entity => !paired.has(entity));
     outcome.next.push(...additional);
     outcome.previous.push(...additional);

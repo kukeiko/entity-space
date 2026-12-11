@@ -56,6 +56,8 @@ Mutator types (`EntityMutatorType`): `create`, `update`, `delete`, and `save`. R
 - A `*One` mutator that throws fails only that entity. A batch mutator that throws fails everything it was given.
 - Dispatched entities with an accepted change that are neither returned nor failed fail with "the mutator did not return this entity". Delete mutators need not return anything.
 - Failing an entity also fails the entities nested within it that were dispatched in the same call.
+- What a mutator returns for an entity it failed is ignored (failure wins). Returned entities matching no dispatched one (e.g. related entities the server adds by itself) are taken as persisted.
+- A failed related entity of a persisted parent gets the parent's (created) join values in `next`, so it stays related to it.
 
 ## Pipeline
 

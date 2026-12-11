@@ -1,10 +1,12 @@
 import {
     Entity,
     EntityBlueprint,
+    entityHasId,
     EntityPageShape,
     EntityQueryShape,
     EntitySchema,
     EntitySortShape,
+    entityToId,
     getDefaultSelection,
     mergeSelection,
     PackedEntitySelection,
@@ -17,7 +19,8 @@ import {
     WhereEntityShape,
     whereEntityShapeToCriterionShape,
 } from "@entity-space/elements";
-import { Class, isDefined, MaybeAsync, unwrapMaybeAsync } from "@entity-space/utils";
+import { Class, MaybeAsync, unwrapMaybeAsync } from "@entity-space/utils";
+import { isEqual } from "lodash";
 import { EntityServiceContainer } from "./entity-service-container";
 import { HydrateEntitiesFn } from "./hydration/entity-hydrator";
 import { ExplicitEntityHydrator } from "./hydration/explicit-entity-hydrator";
@@ -317,7 +320,8 @@ export class EntitySchemaScopedServiceContainer<B> {
     }
 
     /**
-     * Calls the given one-entity mutator for each entity, reporting thrown errors as failures of that entity.
+     * Calls the given one-entity mutator for each entity, reporting thrown errors as failures of that entity. What the
+     * mutator returned for an entity it failed itself via the context is dropped, as that entity was not persisted.
      */
     async #mutateEach(
         entities: Entity[],
@@ -335,7 +339,26 @@ export class EntitySchemaScopedServiceContainer<B> {
             }),
         );
 
-        return mutated.filter(isDefined) as Entity[];
+        // checked after all calls finished, since the calls run concurrently
+        const failures = context.getFailures();
+
+        return mutated.filter(
+            (returned, index) =>
+                returned !== undefined &&
+                !failures.some(failure => this.#isSameEntity(failure.entity, entities[index])),
+        ) as Entity[];
+    }
+
+    #isSameEntity(a: Entity, b: Entity): boolean {
+        if (a === b) {
+            return true;
+        }
+
+        return (
+            entityHasId(this.#schema, a) &&
+            entityHasId(this.#schema, b) &&
+            isEqual(entityToId(this.#schema, a), entityToId(this.#schema, b))
+        );
     }
 
     #addMutator(
