@@ -11,8 +11,8 @@ import {
     toEntityPairs,
 } from "@entity-space/elements";
 import { isDefined } from "@entity-space/utils";
-import { EntityCache } from "../../cache/entity-cache";
-import { EntityQueryTracing } from "../../entity-query-tracing";
+import { EntityCache } from "../../cache/components/entity-cache";
+import { EntityQueryTracing } from "../../components/entity-query-tracing";
 import { EntityMutator, EntityMutatorType } from "../components/entity-mutator";
 import { AcceptedEntityMutation } from "../structures/accepted-entity-mutation";
 import { EntityChangeNode } from "../structures/entity-change-node";

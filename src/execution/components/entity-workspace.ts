@@ -26,21 +26,21 @@ import {
     switchMap,
     tap,
 } from "rxjs";
-import { EntityCache } from "./cache/entity-cache";
-import { upsertToCache } from "./cache/upsert-to-cache.fn";
+import { EntityCache } from "../cache/components/entity-cache";
+import { upsertToCache } from "../cache/functions/upsert-to-cache.fn";
+import { executeQuery } from "../functions/execute-query.fn";
+import { describeHydration } from "../hydration/functions/describe-hydration.fn";
+import { executeDescribedHydration } from "../hydration/functions/execute-described-hydration.fn";
+import { planMutation } from "../mutation/functions/plan-mutation.fn";
+import { expandSourcedSelection } from "../sourcing/functions/expand-source-selection.fn";
+import { toSourcedEntities } from "../sourcing/functions/to-sourced-entities.fn";
+import { EntityQueryExecutionContext } from "../structures/entity-query-execution-context";
+import { EntityQueryOptions, HydrateArguments, QueryCacheOptions } from "../types/execution-arguments.interface";
 import { EntityHydrationBuilder } from "./entity-hydration-builder";
 import { EntityMapper } from "./entity-mapper";
 import { EntityMutationBuilder } from "./entity-mutation-builder";
 import { EntityQueryBuilder } from "./entity-query-builder";
-import { EntityQueryExecutionContext } from "./entity-query-execution-context";
 import { EntityServiceContainer } from "./entity-service-container";
-import { EntityQueryOptions, HydrateArguments, QueryCacheOptions } from "./execution-arguments.interface";
-import { executeQuery } from "./functions/execute-query.fn";
-import { describeHydration } from "./hydration/functions/describe-hydration.fn";
-import { executeDescribedHydration } from "./hydration/functions/execute-described-hydration.fn";
-import { planMutation } from "./mutation/functions/plan-mutation.fn";
-import { expandSourcedSelection } from "./sourcing/functions/expand-source-selection.fn";
-import { toSourcedEntities } from "./sourcing/to-sourced-entities.fn";
 
 export class EntityWorkspace {
     constructor(services: EntityServiceContainer) {

@@ -1,6 +1,6 @@
 import { Item, ItemBlueprint } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { EntityWorkspace } from "../../entity-workspace";
+import { EntityWorkspace } from "../../components/entity-workspace";
 import { DeleteEntityFn } from "../../mutation/types/mutate-entity-fn.type";
 import { TestFacade } from "../../testing";
 

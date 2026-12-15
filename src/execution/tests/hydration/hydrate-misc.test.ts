@@ -1,7 +1,7 @@
 import { EntityBlueprint } from "@entity-space/elements";
 import { User, UserBlueprint } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it } from "vitest";
-import { EntityWorkspace } from "../../entity-workspace";
+import { EntityWorkspace } from "../../components/entity-workspace";
 import { TestFacade, TestRepository } from "../../testing";
 
 describe("hydrate()", () => {

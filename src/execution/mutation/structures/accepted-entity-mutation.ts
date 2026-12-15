@@ -1,5 +1,5 @@
 import { Entity, EntityQuery, EntityRelationSelection, EntitySchema } from "@entity-space/elements";
-import { EntityCache } from "../../cache/entity-cache";
+import { EntityCache } from "../../cache/components/entity-cache";
 import { EntityMutator } from "../components/entity-mutator";
 import { EntityMutationFn } from "../types/mutate-entity-fn.type";
 import { EntityChangeGraph } from "./entity-change-graph";

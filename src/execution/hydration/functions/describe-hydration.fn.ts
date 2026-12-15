@@ -1,9 +1,9 @@
 import { mergeSelections, packEntitySelection, selectionToString, subtractSelection } from "@entity-space/elements";
-import { EntityServiceContainer } from "../../entity-service-container";
-import { EntitySourcingState } from "../../sourcing/entity-sourcing-state.interface";
+import { EntityServiceContainer } from "../../components/entity-service-container";
 import { expandSourcedSelection } from "../../sourcing/functions/expand-source-selection.fn";
-import { AcceptedEntityHydration } from "../accepted-entity-hydration";
-import { DescribedEntityHydration } from "../described-entity-hydration";
+import { EntitySourcingState } from "../../sourcing/types/entity-sourcing-state.interface";
+import { AcceptedEntityHydration } from "../structures/accepted-entity-hydration";
+import { DescribedEntityHydration } from "../structures/described-entity-hydration";
 import { getHydrators } from "./get-hydrators.fn";
 
 export function describeHydration(

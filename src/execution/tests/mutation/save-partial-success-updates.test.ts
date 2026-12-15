@@ -7,8 +7,8 @@ import {
     ItemTypeBlueprint,
 } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { EntityServiceContainer } from "../../entity-service-container";
-import { EntityWorkspace } from "../../entity-workspace";
+import { EntityServiceContainer } from "../../components/entity-service-container";
+import { EntityWorkspace } from "../../components/entity-workspace";
 import { EntityChangeSnapshot } from "../../mutation/structures/entity-change-snapshot";
 import { MutateEntitiesFn, MutateEntityFn } from "../../mutation/types/mutate-entity-fn.type";
 import { TestFacade } from "../../testing";
@@ -384,35 +384,37 @@ describe("save() partial success with a save mutator persisting related entities
 
     /** saves items incl. sockets, failing sockets with the given socketedItemId or items with the given name */
     const useSaveItemsWithSockets = (failingSocketedItemId?: number, failingItemName?: string) => {
-        const save = vi.fn(({ entities, context }: Parameters<MutateEntitiesFn<ItemBlueprint, { sockets: true }>>[0]) => {
-            const saved: Item[] = [];
+        const save = vi.fn(
+            ({ entities, context }: Parameters<MutateEntitiesFn<ItemBlueprint, { sockets: true }>>[0]) => {
+                const saved: Item[] = [];
 
-            for (const entity of entities) {
-                if (entity.name === failingItemName) {
-                    context.fail(entity, `could not save ${entity.name}`);
-                    continue;
-                }
-
-                const itemId = entity.id > 0 ? entity.id : nextItemId++;
-                const sockets: ItemSocket[] = [];
-
-                for (const itemSocket of entity.sockets ?? []) {
-                    if (itemSocket.socketedItemId === failingSocketedItemId) {
-                        context.fail(itemSocket, "socketed item does not exist", { path: "socketedItemId" });
-                    } else {
-                        sockets.push({
-                            ...structuredClone(itemSocket),
-                            itemId,
-                            id: itemSocket.id > 0 ? itemSocket.id : nextSocketId++,
-                        });
+                for (const entity of entities) {
+                    if (entity.name === failingItemName) {
+                        context.fail(entity, `could not save ${entity.name}`);
+                        continue;
                     }
+
+                    const itemId = entity.id > 0 ? entity.id : nextItemId++;
+                    const sockets: ItemSocket[] = [];
+
+                    for (const itemSocket of entity.sockets ?? []) {
+                        if (itemSocket.socketedItemId === failingSocketedItemId) {
+                            context.fail(itemSocket, "socketed item does not exist", { path: "socketedItemId" });
+                        } else {
+                            sockets.push({
+                                ...structuredClone(itemSocket),
+                                itemId,
+                                id: itemSocket.id > 0 ? itemSocket.id : nextSocketId++,
+                            });
+                        }
+                    }
+
+                    saved.push({ ...structuredClone(entity), id: itemId, sockets });
                 }
 
-                saved.push({ ...structuredClone(entity), id: itemId, sockets });
-            }
-
-            return saved;
-        });
+                return saved;
+            },
+        );
 
         services.for(ItemBlueprint).addSaveMutator({ select: { sockets: true }, save });
         return save;
@@ -458,9 +460,7 @@ describe("save() partial success with a save mutator persisting related entities
 
         // assert (retry): the socket still fails, but the item itself is unchanged and must not be failed by it
         expect(save).toHaveBeenCalledTimes(1);
-        expect(describeChanges(retried.getChanges())).toEqual([
-            ["create", "ItemSocketBlueprint", "sockets", "failed"],
-        ]);
+        expect(describeChanges(retried.getChanges())).toEqual([["create", "ItemSocketBlueprint", "sockets", "failed"]]);
         expect(retried.getPrevious().sockets?.map(entity => entity.socketedItemId)).toEqual([12]);
     });
 
@@ -580,7 +580,9 @@ describe("mutator contract", () => {
         // arrange
         let nextId = 1;
         services.for(ItemBlueprint).addCreateOneMutator({ create: ({ entity }) => ({ ...entity, id: nextId++ }) });
-        services.for(ItemSocketBlueprint).addCreateOneMutator({ create: ({ entity }) => ({ ...entity, id: nextId++ }) });
+        services
+            .for(ItemSocketBlueprint)
+            .addCreateOneMutator({ create: ({ entity }) => ({ ...entity, id: nextId++ }) });
         const input: Item = {
             ...newItem("Windforce"),
             sockets: [{ ...facade.constructDefault(ItemSocketBlueprint), socketedItemId: 12 }],

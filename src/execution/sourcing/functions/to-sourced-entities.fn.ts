@@ -1,5 +1,5 @@
 import { Entity, EntitySchema, EntitySelection, getHydratedSelection, subtractSelection } from "@entity-space/elements";
-import { SourcedEntities } from "./sourced-entities";
+import { SourcedEntities } from "../structures/sourced-entities";
 
 export function toSourcedEntities(
     schema: EntitySchema,

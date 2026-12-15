@@ -1,8 +1,8 @@
 import { EntityQuery, queryToShape } from "@entity-space/elements";
-import { DescribedEntityQueryExecution } from "../described-entity-query-execution";
-import { EntityServiceContainer } from "../entity-service-container";
+import { EntityServiceContainer } from "../components/entity-service-container";
 import { describeHydration } from "../hydration/functions/describe-hydration.fn";
 import { describeSourcing } from "../sourcing/functions/describe-sourcing.fn";
+import { DescribedEntityQueryExecution } from "../structures/described-entity-query-execution";
 
 export function describeQuery(
     services: EntityServiceContainer,

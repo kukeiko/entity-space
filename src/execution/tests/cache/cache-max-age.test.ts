@@ -1,6 +1,6 @@
 import { Artist, ArtistBlueprint } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { EntityWorkspace } from "../../entity-workspace";
+import { EntityWorkspace } from "../../components/entity-workspace";
 import { TestFacade, TestRepository } from "../../testing";
 
 // [todo] 🧪 add test that verifies that old cached queries are replaced by newer ones

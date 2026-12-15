@@ -7,11 +7,11 @@ import {
     mergeSelections,
 } from "@entity-space/elements";
 import { joinPaths, Path, readPath, toPath, writePath } from "@entity-space/utils";
-import { EntityServiceContainer } from "../entity-service-container";
-import { AcceptedEntityHydration } from "./accepted-entity-hydration";
+import { EntityServiceContainer } from "../../components/entity-service-container";
+import { describeHydration } from "../functions/describe-hydration.fn";
+import { executeDescribedHydration } from "../functions/execute-described-hydration.fn";
+import { AcceptedEntityHydration } from "../structures/accepted-entity-hydration";
 import { EntityHydrator } from "./entity-hydrator";
-import { describeHydration } from "./functions/describe-hydration.fn";
-import { executeDescribedHydration } from "./functions/execute-described-hydration.fn";
 
 function getFirstRecursiveSelection(
     selection: EntitySelection,

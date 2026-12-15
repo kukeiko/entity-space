@@ -10,7 +10,7 @@ import {
     ItemTypeBlueprint,
 } from "@entity-space/elements/testing";
 import { vi } from "vitest";
-import { EntityServiceContainer } from "../../entity-service-container";
+import { EntityServiceContainer } from "../../components/entity-service-container";
 import { MutateEntitiesFn } from "../../mutation/types/mutate-entity-fn.type";
 import { InMemoryRepository } from "./in-memory-repository";
 

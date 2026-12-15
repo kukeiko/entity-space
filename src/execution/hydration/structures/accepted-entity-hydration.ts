@@ -1,5 +1,5 @@
 import { Entity, EntitySelection, selectionToString } from "@entity-space/elements";
-import { EntityQueryExecutionContext } from "../entity-query-execution-context";
+import { EntityQueryExecutionContext } from "../../structures/entity-query-execution-context";
 
 export type HydrateEntitiesFnInternal = (args: {
     entities: Entity[];

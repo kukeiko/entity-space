@@ -1,8 +1,8 @@
 import { Entity, EntityQuery, isHydrated, sortEntitiesByDefaultSorter } from "@entity-space/elements";
-import { DescribedEntityQueryExecution } from "../described-entity-query-execution";
-import { EntityQueryExecutionContext } from "../entity-query-execution-context";
 import { executeDescribedHydration } from "../hydration/functions/execute-described-hydration.fn";
 import { executeDescribedSourcing } from "../sourcing/functions/execute-described-sourcing.fn";
+import { DescribedEntityQueryExecution } from "../structures/described-entity-query-execution";
+import { EntityQueryExecutionContext } from "../structures/entity-query-execution-context";
 
 export async function executeDescribed(
     description: DescribedEntityQueryExecution,

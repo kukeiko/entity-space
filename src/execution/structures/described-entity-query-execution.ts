@@ -1,5 +1,5 @@
-import { DescribedEntityHydration } from "./hydration/described-entity-hydration";
-import { DescribedEntitySourcing } from "./sourcing/described-entity-sourcing";
+import { DescribedEntityHydration } from "../hydration/structures/described-entity-hydration";
+import { DescribedEntitySourcing } from "../sourcing/structures/described-entity-sourcing";
 
 export class DescribedEntityQueryExecution {
     constructor(describedSourcing: DescribedEntitySourcing, describedHydration?: DescribedEntityHydration) {

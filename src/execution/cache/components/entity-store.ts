@@ -17,10 +17,10 @@ import {
 import { ComplexKeyMap, isDefined } from "@entity-space/utils";
 import { isEqual } from "lodash";
 import { Observable, Subject } from "rxjs";
-import { EntityQueryExecutionContext } from "../entity-query-execution-context";
-import { EntityPagedCache } from "./entity-paged-cache";
-import { EntityStoreUniqueIndex } from "./entity-store-unique-index";
-import { EntityUnpagedCache } from "./entity-unpaged-cache";
+import { EntityQueryExecutionContext } from "../../structures/entity-query-execution-context";
+import { EntityPagedCache } from "../structures/entity-paged-cache";
+import { EntityStoreUniqueIndex } from "../structures/entity-store-unique-index";
+import { EntityUnpagedCache } from "../structures/entity-unpaged-cache";
 
 export class EntityStore {
     constructor(schema: EntitySchema) {

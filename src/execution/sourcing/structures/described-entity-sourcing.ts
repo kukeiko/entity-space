@@ -1,6 +1,6 @@
 import { EntitySchema, EntitySelection, intersectSelections, subtractSelection } from "@entity-space/elements";
+import { EntitySourcingState } from "../types/entity-sourcing-state.interface";
 import { AcceptedEntitySourcing } from "./accepted-entity-sourcing";
-import { EntitySourcingState } from "./entity-sourcing-state.interface";
 
 export class DescribedEntitySourcing implements EntitySourcingState {
     constructor(

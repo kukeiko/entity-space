@@ -9,10 +9,10 @@ import {
     unpackSelection,
     writeRelationJoins,
 } from "@entity-space/elements";
-import { EntityMutationCacheOptions, EntityMutationOptions } from "./execution-arguments.interface";
-import { EntityMutation, EntityMutationType } from "./mutation/structures/entity-mutation";
-import { ExecutedEntityMutation } from "./mutation/structures/executed-entity-mutation";
-import { PlannedEntityMutation } from "./mutation/structures/planned-entity-mutation";
+import { EntityMutation, EntityMutationType } from "../mutation/structures/entity-mutation";
+import { ExecutedEntityMutation } from "../mutation/structures/executed-entity-mutation";
+import { PlannedEntityMutation } from "../mutation/structures/planned-entity-mutation";
+import { EntityMutationCacheOptions, EntityMutationOptions } from "../types/execution-arguments.interface";
 
 /**
  * Builds a mutation from "next" (the state the user wants to reach) and "previous" (the state the user currently

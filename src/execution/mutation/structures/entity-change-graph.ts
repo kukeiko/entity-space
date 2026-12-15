@@ -7,7 +7,7 @@ import {
     relationEntries,
 } from "@entity-space/elements";
 import { isDefined, Path, readPath, unique } from "@entity-space/utils";
-import { EntityCache } from "../../cache/entity-cache";
+import { EntityCache } from "../../cache/components/entity-cache";
 import { EntityMutator } from "../components/entity-mutator";
 import { EntityChange, EntityChangeType } from "./entity-change";
 import { EntityChangeNode } from "./entity-change-node";

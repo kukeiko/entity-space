@@ -1,5 +1,5 @@
-import { EntityCache } from "../../cache/entity-cache";
-import { EntityQueryTracing } from "../../entity-query-tracing";
+import { EntityCache } from "../../cache/components/entity-cache";
+import { EntityQueryTracing } from "../../components/entity-query-tracing";
 
 export class EntityMutationContext {
     constructor() {

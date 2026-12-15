@@ -10,14 +10,14 @@ import {
     relationToCriterionShape,
 } from "@entity-space/elements";
 import { isNot, joinPaths, Path, readPath, toPath, writePath } from "@entity-space/utils";
-import { EntityServiceContainer } from "../entity-service-container";
-import { describeSourcing } from "../sourcing/functions/describe-sourcing.fn";
-import { executeDescribedSourcing } from "../sourcing/functions/execute-described-sourcing.fn";
-import { AcceptedEntityHydration, HydrateEntitiesFnInternal } from "./accepted-entity-hydration";
+import { EntityServiceContainer } from "../../components/entity-service-container";
+import { describeSourcing } from "../../sourcing/functions/describe-sourcing.fn";
+import { executeDescribedSourcing } from "../../sourcing/functions/execute-described-sourcing.fn";
+import { getOpenEntityProperties } from "../functions/get-open-entity-properties.fn";
+import { mergeAcceptedEntityHydrations } from "../functions/merge-accepted-entity-hydrations.fn";
+import { AcceptedEntityHydration, HydrateEntitiesFnInternal } from "../structures/accepted-entity-hydration";
+import { PathedAcceptedEntityHydration } from "../structures/pathed-accepted-entity-hydration";
 import { EntityHydrator } from "./entity-hydrator";
-import { getOpenEntityProperties } from "./functions/get-open-entity-properties.fn";
-import { mergeAcceptedEntityHydrations } from "./functions/merge-accepted-entity-hydrations.fn";
-import { PathedAcceptedEntityHydration } from "./pathed-accepted-entity-hydration";
 
 function containsRecursiveSelection(selection: EntitySelection): boolean {
     return Object.values(selection).some(value => value === selection);

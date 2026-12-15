@@ -1,6 +1,6 @@
 import { Item, ItemBlueprint, ItemSocket, ItemSocketBlueprint } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it } from "vitest";
-import { EntityWorkspace } from "../../entity-workspace";
+import { EntityWorkspace } from "../../components/entity-workspace";
 import { TestFacade, TestRepository } from "../../testing";
 
 describe("mutate round trip: feeding next & previous back in", () => {

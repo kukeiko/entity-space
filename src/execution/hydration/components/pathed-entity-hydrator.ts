@@ -1,6 +1,6 @@
 import { Entity, EntitySchema, EntitySelection } from "@entity-space/elements";
 import { Path, readPath, writePath } from "@entity-space/utils";
-import { AcceptedEntityHydration } from "./accepted-entity-hydration";
+import { AcceptedEntityHydration } from "../structures/accepted-entity-hydration";
 import { EntityHydrator } from "./entity-hydrator";
 
 export class PathedEntityHydrator extends EntityHydrator {

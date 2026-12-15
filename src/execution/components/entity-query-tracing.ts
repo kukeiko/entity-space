@@ -7,8 +7,8 @@ import {
     PackedEntitySelection,
     selectionToString,
 } from "@entity-space/elements";
-import { EntityHydrator } from "./hydration/entity-hydrator";
-import { EntityMutatorType } from "./mutation/components/entity-mutator";
+import { EntityHydrator } from "../hydration/components/entity-hydrator";
+import { EntityMutatorType } from "../mutation/components/entity-mutator";
 
 const TAB_WIDTH = 4;
 const MAX_FULLY_PRINTED_ENTITIES = 3;

@@ -6,8 +6,8 @@ import {
     ItemSocketBlueprint,
 } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { EntityServiceContainer } from "../../entity-service-container";
-import { EntityWorkspace } from "../../entity-workspace";
+import { EntityServiceContainer } from "../../components/entity-service-container";
+import { EntityWorkspace } from "../../components/entity-workspace";
 import { MutateEntitiesFn, MutateEntityFn } from "../../mutation/types/mutate-entity-fn.type";
 import { TestFacade } from "../../testing";
 

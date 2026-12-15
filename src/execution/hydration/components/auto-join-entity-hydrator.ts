@@ -11,12 +11,12 @@ import {
     relationToCriterionShape,
 } from "@entity-space/elements";
 import { isNot, writePath } from "@entity-space/utils";
-import { EntityServiceContainer } from "../entity-service-container";
-import { describeSourcing } from "../sourcing/functions/describe-sourcing.fn";
-import { executeDescribedSourcing } from "../sourcing/functions/execute-described-sourcing.fn";
-import { AcceptedEntityHydration, HydrateEntitiesFnInternal } from "./accepted-entity-hydration";
+import { EntityServiceContainer } from "../../components/entity-service-container";
+import { describeSourcing } from "../../sourcing/functions/describe-sourcing.fn";
+import { executeDescribedSourcing } from "../../sourcing/functions/execute-described-sourcing.fn";
+import { mergeAcceptedEntityHydrations } from "../functions/merge-accepted-entity-hydrations.fn";
+import { AcceptedEntityHydration, HydrateEntitiesFnInternal } from "../structures/accepted-entity-hydration";
 import { EntityHydrator } from "./entity-hydrator";
-import { mergeAcceptedEntityHydrations } from "./functions/merge-accepted-entity-hydrations.fn";
 
 export class AutoJoinEntityHydrator extends EntityHydrator {
     constructor(services: EntityServiceContainer) {

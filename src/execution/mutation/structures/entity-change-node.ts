@@ -6,7 +6,7 @@ import {
     entityToId,
 } from "@entity-space/elements";
 import { isDefined, joinPaths, Path, toPathSegments } from "@entity-space/utils";
-import { EntityCache } from "../../cache/entity-cache";
+import { EntityCache } from "../../cache/components/entity-cache";
 import { EntityMutator } from "../components/entity-mutator";
 import { EntityChange, EntityChangeType } from "./entity-change";
 

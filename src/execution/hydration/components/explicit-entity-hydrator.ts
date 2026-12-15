@@ -8,7 +8,7 @@ import {
     selectionToString,
     subtractSelection,
 } from "@entity-space/elements";
-import { AcceptedEntityHydration, HydrateEntitiesFnInternal } from "./accepted-entity-hydration";
+import { AcceptedEntityHydration, HydrateEntitiesFnInternal } from "../structures/accepted-entity-hydration";
 import { EntityHydrator } from "./entity-hydrator";
 
 export class ExplicitEntityHydrator extends EntityHydrator {

@@ -7,8 +7,8 @@ import {
     isHydrated,
     mergeSelections,
 } from "@entity-space/elements";
-import { EntityQueryExecutionContext } from "../../entity-query-execution-context";
-import { DescribedEntityHydration } from "../described-entity-hydration";
+import { EntityQueryExecutionContext } from "../../structures/entity-query-execution-context";
+import { DescribedEntityHydration } from "../structures/described-entity-hydration";
 
 export async function executeDescribedHydration(
     schema: EntitySchema,

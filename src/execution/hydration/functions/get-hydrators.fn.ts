@@ -1,8 +1,8 @@
 import { EntitySchema, EntitySelection } from "@entity-space/elements";
-import { EntityServiceContainer } from "../../entity-service-container";
-import { EntityHydrator } from "../entity-hydrator";
-import { RecursiveAutoJoinEntityHydrator } from "../recursive-auto-join-entity-hydrator";
-import { RecursiveEntityHydrator } from "../recursive-entity-hydrator";
+import { EntityServiceContainer } from "../../components/entity-service-container";
+import { EntityHydrator } from "../components/entity-hydrator";
+import { RecursiveAutoJoinEntityHydrator } from "../components/recursive-auto-join-entity-hydrator";
+import { RecursiveEntityHydrator } from "../components/recursive-entity-hydrator";
 import { getHydratorsForSchema } from "./get-hydrators-for-schema.fn";
 import { getHydratorsForSelection } from "./get-hydrators-for-selection.fn";
 

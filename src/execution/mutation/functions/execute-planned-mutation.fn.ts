@@ -1,6 +1,6 @@
 import { entitiesToQuery, Entity, EntitySchema, getDefaultSelection } from "@entity-space/elements";
-import { EntityServiceContainer } from "../../entity-service-container";
-import { EntityMutationOptions } from "../../execution-arguments.interface";
+import { EntityServiceContainer } from "../../components/entity-service-container";
+import { EntityMutationOptions } from "../../types/execution-arguments.interface";
 import { PlannedEntityMutation } from "../structures/planned-entity-mutation";
 import { executeAcceptedMutation } from "./execute-accepted-mutation.fn";
 

@@ -1,6 +1,6 @@
 import { Entity, EntityQuery, ReshapedEntityQueryShape } from "@entity-space/elements";
-import { EntityQueryExecutionContext } from "../entity-query-execution-context";
-import { EntitySource } from "./entity-source";
+import { EntityQueryExecutionContext } from "../../structures/entity-query-execution-context";
+import { EntitySource } from "../components/entity-source";
 
 export type SourceEntitiesFunction = (query: EntityQuery, context: EntityQueryExecutionContext) => Promise<Entity[]>;
 

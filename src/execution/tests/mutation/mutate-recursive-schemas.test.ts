@@ -8,7 +8,7 @@ import {
     UserBlueprint,
 } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it } from "vitest";
-import { EntityWorkspace } from "../../entity-workspace";
+import { EntityWorkspace } from "../../components/entity-workspace";
 import { DeleteEntitiesFn, MutateEntitiesFn } from "../../mutation/types/mutate-entity-fn.type";
 import { TestFacade, TestRepository } from "../../testing";
 import { createMetadata, createMetadata_V2 } from "../../testing/create-metadata.fn";

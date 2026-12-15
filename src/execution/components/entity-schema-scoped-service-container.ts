@@ -21,12 +21,11 @@ import {
 } from "@entity-space/elements";
 import { Class, MaybeAsync, unwrapMaybeAsync } from "@entity-space/utils";
 import { isEqual } from "lodash";
-import { EntityServiceContainer } from "./entity-service-container";
-import { HydrateEntitiesFn } from "./hydration/entity-hydrator";
-import { ExplicitEntityHydrator } from "./hydration/explicit-entity-hydrator";
-import { EntityMutatorType } from "./mutation/components/entity-mutator";
-import { ExplicitEntityMutator } from "./mutation/components/explicit-entity-mutator";
-import { EntityMutatorContext } from "./mutation/structures/entity-mutator-context";
+import { HydrateEntitiesFn } from "../hydration/components/entity-hydrator";
+import { ExplicitEntityHydrator } from "../hydration/components/explicit-entity-hydrator";
+import { EntityMutatorType } from "../mutation/components/entity-mutator";
+import { ExplicitEntityMutator } from "../mutation/components/explicit-entity-mutator";
+import { EntityMutatorContext } from "../mutation/structures/entity-mutator-context";
 import {
     DeleteEntitiesFn,
     DeleteEntityFn,
@@ -34,8 +33,10 @@ import {
     EntityMutationFn,
     MutateEntitiesFn,
     MutateEntityFn,
-} from "./mutation/types/mutate-entity-fn.type";
-import { EntitySource, LoadEntitiesFn } from "./sourcing/entity-source";
+} from "../mutation/types/mutate-entity-fn.type";
+import { EntitySource } from "../sourcing/components/entity-source";
+import { LoadEntitiesFn } from "../sourcing/types/load-entities-fn.type";
+import { EntityServiceContainer } from "./entity-service-container";
 
 export class EntitySchemaScopedServiceContainer<B> {
     constructor(

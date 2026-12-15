@@ -8,10 +8,10 @@ import {
 } from "@entity-space/elements";
 import { isNot } from "@entity-space/utils";
 import { isEqual } from "lodash";
-import { EntityServiceContainer, EntityServices } from "../../entity-service-container";
-import { AcceptedEntitySourcing } from "../accepted-entity-sourcing";
-import { DescribedEntitySourcing } from "../described-entity-sourcing";
-import { EntitySource } from "../entity-source";
+import { EntityServiceContainer, EntityServices } from "../../components/entity-service-container";
+import { EntitySource } from "../components/entity-source";
+import { AcceptedEntitySourcing } from "../structures/accepted-entity-sourcing";
+import { DescribedEntitySourcing } from "../structures/described-entity-sourcing";
 import { expandSourcedSelection } from "./expand-source-selection.fn";
 
 function getBestAcceptedSourcing(

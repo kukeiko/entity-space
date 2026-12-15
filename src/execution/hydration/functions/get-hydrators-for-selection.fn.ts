@@ -1,8 +1,8 @@
 import { EntitySchema, EntitySelection, selectionToPathedRelatedSchemas } from "@entity-space/elements";
 import { toPathSegments } from "@entity-space/utils";
-import { EntityServiceContainer } from "../../entity-service-container";
-import { EntityHydrator } from "../entity-hydrator";
-import { PathedEntityHydrator } from "../pathed-entity-hydrator";
+import { EntityServiceContainer } from "../../components/entity-service-container";
+import { EntityHydrator } from "../components/entity-hydrator";
+import { PathedEntityHydrator } from "../components/pathed-entity-hydrator";
 import { getHydratorsForSchema } from "./get-hydrators-for-schema.fn";
 
 export function getHydratorsForSelection(

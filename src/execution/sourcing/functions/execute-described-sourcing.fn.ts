@@ -5,8 +5,8 @@ import {
     intersectCriterionWithSelection,
     sortEntitiesByDefaultSorter,
 } from "@entity-space/elements";
-import { EntityQueryExecutionContext } from "../../entity-query-execution-context";
-import { DescribedEntitySourcing } from "../described-entity-sourcing";
+import { EntityQueryExecutionContext } from "../../structures/entity-query-execution-context";
+import { DescribedEntitySourcing } from "../structures/described-entity-sourcing";
 
 export async function executeDescribedSourcing(
     sourcingDescription: DescribedEntitySourcing,

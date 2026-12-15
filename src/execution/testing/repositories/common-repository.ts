@@ -1,9 +1,9 @@
 import { User, UserBlueprint, UserRequest, UserRequestBlueprint } from "@entity-space/elements/testing";
 import { vi } from "vitest";
-import { EntityServiceContainer } from "../../entity-service-container";
-import { HydrateEntitiesFn } from "../../hydration/entity-hydrator";
+import { EntityServiceContainer } from "../../components/entity-service-container";
+import { HydrateEntitiesFn } from "../../hydration/components/entity-hydrator";
 import { DeleteEntitiesFn, MutateEntitiesFn } from "../../mutation/types/mutate-entity-fn.type";
-import { LoadEntitiesSort } from "../../sourcing/entity-source";
+import { LoadEntitiesSort } from "../../sourcing/types/load-entities-fn.type";
 import { InMemoryRepository } from "./in-memory-repository";
 
 type CommonEntities = {

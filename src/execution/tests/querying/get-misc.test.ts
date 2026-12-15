@@ -10,7 +10,7 @@ import {
     UserBlueprint,
 } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { EntityWorkspace } from "../../entity-workspace";
+import { EntityWorkspace } from "../../components/entity-workspace";
 import { TestFacade, TestRepository } from "../../testing";
 import { createMetadata } from "../../testing/create-metadata.fn";
 

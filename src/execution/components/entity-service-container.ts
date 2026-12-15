@@ -1,12 +1,12 @@
 import { Entity, EntityQuery, EntityQueryShape, EntitySchema, EntitySchemaCatalog } from "@entity-space/elements";
 import { Class, mutateMapEntry } from "@entity-space/utils";
 import { Observable } from "rxjs";
-import { EntityCache } from "./cache/entity-cache";
+import { EntityCache } from "../cache/components/entity-cache";
+import { ExplicitEntityHydrator } from "../hydration/components/explicit-entity-hydrator";
+import { ExplicitEntityMutator } from "../mutation/components/explicit-entity-mutator";
+import { EntitySource } from "../sourcing/components/entity-source";
 import { EntityQueryTracing } from "./entity-query-tracing";
 import { EntitySchemaScopedServiceContainer } from "./entity-schema-scoped-service-container";
-import { ExplicitEntityHydrator } from "./hydration/explicit-entity-hydrator";
-import { ExplicitEntityMutator } from "./mutation/components/explicit-entity-mutator";
-import { EntitySource } from "./sourcing/entity-source";
 
 export class EntityServices {
     readonly #tracing = new EntityQueryTracing();

@@ -1,6 +1,6 @@
 import { EntitySchema, EntitySelection, cloneSelection, mergeSelections } from "@entity-space/elements";
 import { isEqual } from "lodash";
-import { EntityServiceContainer } from "../../entity-service-container";
+import { EntityServiceContainer } from "../../components/entity-service-container";
 import { getHydrators } from "../../hydration/functions/get-hydrators.fn";
 
 export function expandSourcedSelection(

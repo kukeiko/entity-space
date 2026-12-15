@@ -1,4 +1,4 @@
-import { EntityServiceContainer } from "../entity-service-container";
+import { EntityServiceContainer } from "../components/entity-service-container";
 import { CommonRepository } from "./repositories/common-repository";
 import { FileSystemRepository } from "./repositories/file-system-repository";
 import { GameObjectRepository } from "./repositories/game-object-repository";

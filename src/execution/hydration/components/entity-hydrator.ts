@@ -5,8 +5,8 @@ import {
     PackedEntitySelection,
     SelectEntity,
 } from "@entity-space/elements";
-import { EntityQueryExecutionContext } from "../entity-query-execution-context";
-import { AcceptedEntityHydration } from "./accepted-entity-hydration";
+import { EntityQueryExecutionContext } from "../../structures/entity-query-execution-context";
+import { AcceptedEntityHydration } from "../structures/accepted-entity-hydration";
 
 export type HydrateEntitiesFn<B = {}, S = {}, P = {}> = (args: {
     entities: SelectEntity<EntityBlueprint.Type<B>, S>[];

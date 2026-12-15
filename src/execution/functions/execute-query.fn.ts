@@ -1,6 +1,6 @@
 import { EntityQuery } from "@entity-space/elements";
-import { EntityQueryExecutionContext } from "../entity-query-execution-context";
-import { EntityServiceContainer } from "../entity-service-container";
+import { EntityServiceContainer } from "../components/entity-service-container";
+import { EntityQueryExecutionContext } from "../structures/entity-query-execution-context";
 import { describeQuery } from "./describe-query.fn";
 import { executeDescribed } from "./execute-described.fn";
 

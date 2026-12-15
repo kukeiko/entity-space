@@ -1,7 +1,7 @@
 import { EntityBlueprint, EntitySchema } from "@entity-space/elements";
 import { Class } from "@entity-space/utils";
-import { EntityServiceContainer } from "../entity-service-container";
-import { EntityWorkspace } from "../entity-workspace";
+import { EntityServiceContainer } from "../components/entity-service-container";
+import { EntityWorkspace } from "../components/entity-workspace";
 import { TestRepository } from "./test-repository";
 
 export class TestFacade {

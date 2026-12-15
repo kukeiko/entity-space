@@ -1,7 +1,7 @@
 import { Entity, PackedEntitySelection, SelectEntity } from "@entity-space/elements";
 import { Class } from "@entity-space/utils";
 import { lastValueFrom, map, Observable } from "rxjs";
-import { HydrateArguments, QueryCacheOptions } from "./execution-arguments.interface";
+import { HydrateArguments, QueryCacheOptions } from "../types/execution-arguments.interface";
 
 export class EntityHydrationBuilder<T extends Entity = Entity, S extends PackedEntitySelection<T> = {}> {
     constructor(blueprint: Class, hydrateFn: (args: HydrateArguments) => Observable<T[]>) {

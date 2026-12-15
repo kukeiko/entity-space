@@ -17,8 +17,8 @@ import {
 import { jsonClone } from "@entity-space/utils";
 import { groupBy, uniqBy } from "lodash";
 import { vi } from "vitest";
-import { EntityServiceContainer } from "../../entity-service-container";
-import { HydrateEntitiesFn } from "../../hydration/entity-hydrator";
+import { EntityServiceContainer } from "../../components/entity-service-container";
+import { HydrateEntitiesFn } from "../../hydration/components/entity-hydrator";
 import { DeleteEntityFn, MutateEntityFn } from "../../mutation/types/mutate-entity-fn.type";
 import { InMemoryRepository } from "./in-memory-repository";
 

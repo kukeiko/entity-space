@@ -1,5 +1,5 @@
 import { Entity, EntityRelationSelection, EntitySchema, entityToQuery, unpackSelection } from "@entity-space/elements";
-import { EntityCache } from "./entity-cache";
+import { EntityCache } from "../components/entity-cache";
 
 export function upsertToCache(
     cache: EntityCache,

@@ -6,8 +6,8 @@ import {
     ItemSocketBlueprint,
 } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it } from "vitest";
-import { EntityServiceContainer } from "../../entity-service-container";
-import { EntityWorkspace } from "../../entity-workspace";
+import { EntityServiceContainer } from "../../components/entity-service-container";
+import { EntityWorkspace } from "../../components/entity-workspace";
 import { EntityChangeSnapshot } from "../../mutation/structures/entity-change-snapshot";
 import { TestFacade, TestRepository } from "../../testing";
 

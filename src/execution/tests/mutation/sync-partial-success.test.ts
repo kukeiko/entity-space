@@ -1,13 +1,7 @@
-import {
-    ArtistBlueprint,
-    Item,
-    ItemBlueprint,
-    ItemSocket,
-    ItemSocketBlueprint,
-} from "@entity-space/elements/testing";
+import { ArtistBlueprint, Item, ItemBlueprint, ItemSocket, ItemSocketBlueprint } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { EntityServiceContainer } from "../../entity-service-container";
-import { EntityWorkspace } from "../../entity-workspace";
+import { EntityServiceContainer } from "../../components/entity-service-container";
+import { EntityWorkspace } from "../../components/entity-workspace";
 import { EntityChangeSnapshot } from "../../mutation/structures/entity-change-snapshot";
 import { DeleteEntityFn, MutateEntityFn } from "../../mutation/types/mutate-entity-fn.type";
 import { TestFacade, TestRepository } from "../../testing";

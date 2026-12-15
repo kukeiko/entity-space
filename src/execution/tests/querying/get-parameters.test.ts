@@ -1,9 +1,9 @@
 import { EntityBlueprint } from "@entity-space/elements";
 import { Song, SongBlueprint, User, UserBlueprint, UserRequestBlueprint } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { EntityWorkspace } from "../../entity-workspace";
-import { HydrateEntitiesFn } from "../../hydration/entity-hydrator";
-import { LoadEntitiesFn } from "../../sourcing/entity-source";
+import { EntityWorkspace } from "../../components/entity-workspace";
+import { HydrateEntitiesFn } from "../../hydration/components/entity-hydrator";
+import { LoadEntitiesFn } from "../../sourcing/types/load-entities-fn.type";
 import { TestFacade, TestRepository } from "../../testing";
 
 describe("get()", () => {

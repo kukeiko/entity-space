@@ -5,7 +5,7 @@ import {
     EntitySchema,
     unpackSelection,
 } from "@entity-space/elements";
-import { EntityCache } from "./entity-cache";
+import { EntityCache } from "../components/entity-cache";
 
 export function deleteFromCache(
     cache: EntityCache,

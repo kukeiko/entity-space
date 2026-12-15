@@ -1,6 +1,6 @@
 import { EntitySchema, EntitySelection, selectionToPathedRelatedSchemas } from "@entity-space/elements";
 import { toPathSegments } from "@entity-space/utils";
-import { EntityServiceContainer } from "../../entity-service-container";
+import { EntityServiceContainer } from "../../components/entity-service-container";
 import { PathedEntityMutator } from "../components/pathed-entity-mutator";
 
 export function generatePathedMutators(

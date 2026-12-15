@@ -1,3 +1,3 @@
-export * from "./entity-service-container";
-export * from "./entity-workspace";
-export * from "./execution-arguments.interface";
+export * from "./components/entity-service-container";
+export * from "./components/entity-workspace";
+export * from "./types/execution-arguments.interface";

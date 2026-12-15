@@ -1,7 +1,6 @@
 import {
     criterionToWhereEntity,
     Entity,
-    EntityBlueprint,
     EntityPage,
     EntityQuery,
     EntityQueryShape,
@@ -17,38 +16,13 @@ import {
     validateEntity,
     WhereEntity,
     WhereEntityShape,
-    WhereEntityTyped,
 } from "@entity-space/elements";
-import { DeepPartial, isNot, MaybeAsync, unwrapMaybeAsync } from "@entity-space/utils";
+import { isNot, unwrapMaybeAsync } from "@entity-space/utils";
 import { partition } from "lodash";
-import { EntityQueryExecutionContext } from "../entity-query-execution-context";
-import { EntityQueryTracing } from "../entity-query-tracing";
-import { AcceptedEntitySourcing } from "./accepted-entity-sourcing";
-
-export type LoadEntitiesFnResult<T extends Entity = Entity> = MaybeAsync<T> | MaybeAsync<T[]>;
-
-export interface LoadEntitiesSort {
-    key: string;
-    ascending: boolean;
-}
-
-export interface LoadEntitiesPage {
-    index: number;
-    size: number;
-    from: number;
-    to: number;
-    top: number;
-    skip: number;
-}
-
-export type LoadEntitiesFn<B = {}, W = {}, S = {}, P = {}> = (args: {
-    query: EntityQuery;
-    selection: DeepPartial<S>;
-    criteria: WhereEntityTyped<W, EntityBlueprint.Type<B>>;
-    parameters: EntityBlueprint.Type<P>;
-    sort?: LoadEntitiesSort[];
-    page?: LoadEntitiesPage;
-}) => MaybeAsync<EntityBlueprint.Type<B>> | MaybeAsync<EntityBlueprint.Type<B>[]>;
+import { EntityQueryTracing } from "../../components/entity-query-tracing";
+import { EntityQueryExecutionContext } from "../../structures/entity-query-execution-context";
+import { AcceptedEntitySourcing } from "../structures/accepted-entity-sourcing";
+import { LoadEntitiesFn, LoadEntitiesPage, LoadEntitiesSort } from "../types/load-entities-fn.type";
 
 function toLoadEntitiesSort(sort?: EntitySort): LoadEntitiesSort[] | undefined {
     if (sort === undefined) {

@@ -1,5 +1,5 @@
 import { EntitySchema, EntitySelection } from "@entity-space/elements";
-import { EntitySourcingState } from "./entity-sourcing-state.interface";
+import { EntitySourcingState } from "../types/entity-sourcing-state.interface";
 
 export class SourcedEntities implements EntitySourcingState {
     constructor(
@@ -24,7 +24,7 @@ export class SourcedEntities implements EntitySourcingState {
     }
 
     getParametersSchema(): EntitySchema | undefined {
-        return undefined
+        return undefined;
     }
 
     getTargetSelection(): EntitySelection {

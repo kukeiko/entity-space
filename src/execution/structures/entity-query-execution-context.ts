@@ -1,5 +1,5 @@
 import { EntityQuery } from "@entity-space/elements";
-import { EntityCache } from "./cache/entity-cache";
+import { EntityCache } from "../cache/components/entity-cache";
 
 export class EntityQueryExecutionContext {
     constructor(

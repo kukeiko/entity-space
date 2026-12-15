@@ -26,9 +26,9 @@ import {
 } from "@entity-space/elements";
 import { ComplexKeyMap } from "@entity-space/utils";
 import { map, merge, Observable, Subject } from "rxjs";
-import { EntityQueryExecutionContext } from "../entity-query-execution-context";
-import { EntityQueryTracing } from "../entity-query-tracing";
-import { EntityQueryCache } from "./entity-query-cache";
+import { EntityQueryTracing } from "../../components/entity-query-tracing";
+import { EntityQueryExecutionContext } from "../../structures/entity-query-execution-context";
+import { EntityQueryCache } from "../structures/entity-query-cache";
 import { EntityStore } from "./entity-store";
 
 export class EntityCache {

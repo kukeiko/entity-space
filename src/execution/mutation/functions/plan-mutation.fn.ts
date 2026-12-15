@@ -5,8 +5,8 @@ import {
     getDefaultSelection,
     validateEntity,
 } from "@entity-space/elements";
-import { EntityServiceContainer } from "../../entity-service-container";
-import { EntityMutationOptions } from "../../execution-arguments.interface";
+import { EntityServiceContainer } from "../../components/entity-service-container";
+import { EntityMutationOptions } from "../../types/execution-arguments.interface";
 import { EntityMutator } from "../components/entity-mutator";
 import { AcceptedEntityMutation } from "../structures/accepted-entity-mutation";
 import { EntityChangeGraph } from "../structures/entity-change-graph";

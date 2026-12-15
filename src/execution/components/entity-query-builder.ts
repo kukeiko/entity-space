@@ -19,7 +19,6 @@ import {
 } from "@entity-space/elements";
 import { Class, toPath } from "@entity-space/utils";
 import { lastValueFrom, map, Observable, Subject } from "rxjs";
-import { EntityServices } from "./entity-service-container";
 import {
     EntityQueryOptions,
     QueryArguments,
@@ -27,7 +26,8 @@ import {
     QueryArgumentsParameters,
     QueryArgumentsSort,
     QueryCacheOptions,
-} from "./execution-arguments.interface";
+} from "../types/execution-arguments.interface";
+import { EntityServices } from "./entity-service-container";
 
 export class EntityQueryBuilder<T extends Entity = Entity, S extends PackedEntitySelection<T> = {}> {
     constructor(
