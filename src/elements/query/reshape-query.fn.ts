@@ -2,7 +2,7 @@ import { permutateEntries } from "@entity-space/utils";
 import { Criterion } from "../criteria/criterion";
 import { EntityCriterionShape } from "../criteria/entity-criterion-shape";
 import { reshapeCriterion } from "../criteria/reshape/reshape-criterion.fn";
-import { EntitySort } from "../entity/entity-sort";
+import { EntitySort } from "../entity/structures/entity-sort";
 import { intersectSelection } from "../selection/intersect-selection.fn";
 import { EntityPage } from "./entity-page";
 import { EntityPageShape } from "./entity-page-shape";

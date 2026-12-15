@@ -1,7 +1,7 @@
-import { Entity } from "../entity/entity";
-import { isEntityPrimitiveProperty } from "../entity/schema/entity-primitive-property";
-import { isEntityRelationProperty } from "../entity/schema/entity-relation-property";
-import { EntitySchema } from "../entity/schema/entity-schema";
+import { isEntityPrimitiveProperty } from "../entity/structures/entity-primitive-property";
+import { isEntityRelationProperty } from "../entity/structures/entity-relation-property";
+import { EntitySchema } from "../entity/structures/entity-schema";
+import { Entity } from "../entity/types/entity";
 import { EntitySelection } from "./entity-selection";
 import { getDefaultSelection } from "./get-default-selection.fn";
 

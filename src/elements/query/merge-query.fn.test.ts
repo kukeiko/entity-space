@@ -1,5 +1,5 @@
 import { describe } from "vitest";
-import { EntitySchemaCatalog } from "../entity/entity-schema-catalog";
+import { EntitySchemaCatalog } from "../entity/components/entity-schema-catalog";
 import { expectQuery } from "../testing";
 import { mergeQuery } from "./merge-query.fn";
 

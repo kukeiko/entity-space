@@ -1,5 +1,5 @@
-import { Entity } from "../entity";
-import { EntitySchema } from "../schema/entity-schema";
+import { EntitySchema } from "../structures/entity-schema";
+import { Entity } from "../types/entity";
 
 /**
  * Returns the schema of the union that matches the discriminator value of the entity, or undefined if none does.

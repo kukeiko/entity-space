@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EntitySchemaCatalog } from "../entity/entity-schema-catalog";
+import { EntitySchemaCatalog } from "../entity/components/entity-schema-catalog";
 import { Tree, TreeBlueprint } from "../testing";
 import { TypedEntitySelection } from "./entity-selection";
 import { getDefaultSelection } from "./get-default-selection.fn";

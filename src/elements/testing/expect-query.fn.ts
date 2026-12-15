@@ -1,5 +1,5 @@
 import { expect, test, TestAPI } from "vitest";
-import { EntitySchemaCatalog } from "../entity/entity-schema-catalog";
+import { EntitySchemaCatalog } from "../entity/components/entity-schema-catalog";
 import { mergeQuery } from "../query/merge-query.fn";
 import { parseQuery } from "../query/parse-query.fn";
 import { subtractQuery } from "../query/subtract-query.fn";

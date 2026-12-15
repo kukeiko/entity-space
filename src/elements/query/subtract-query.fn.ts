@@ -7,7 +7,7 @@ import { InRangeCriterion } from "../criteria/in-range-criterion";
 import { intersectCriterion } from "../criteria/intersect/intersect-criterion.fn";
 import { subtractByInRangeCriterion } from "../criteria/subtract/subtract-by-in-range-criterion.fn";
 import { subtractCriterion } from "../criteria/subtract/subtract-criterion.fn";
-import { EntitySort } from "../entity/entity-sort";
+import { EntitySort } from "../entity/structures/entity-sort";
 import { EntitySelection } from "../selection/entity-selection";
 import { subtractSelection } from "../selection/subtract-selection.fn";
 import { EntityPage } from "./entity-page";

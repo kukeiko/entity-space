@@ -1,5 +1,5 @@
 import { Primitive, Unbox } from "@entity-space/utils";
-import { Entity } from "../../entity/entity";
+import { Entity } from "../../entity/types/entity";
 
 export type WhereEquals<T = any> = { $equals: T };
 export type WhereNotEquals<T = any> = { $notEquals: T };

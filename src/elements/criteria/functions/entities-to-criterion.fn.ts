@@ -1,5 +1,5 @@
 import { ComplexKeyMap, isPrimitive, Path, Primitive, readPath, writePath } from "@entity-space/utils";
-import { Entity } from "../../entity/entity";
+import { Entity } from "../../entity/types/entity";
 import { Criterion } from "../criterion";
 import { EntityCriterion, PackedEntityCriterion } from "../entity-criterion";
 import { OrCriterion } from "../or-criterion";

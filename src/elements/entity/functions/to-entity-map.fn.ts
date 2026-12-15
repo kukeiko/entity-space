@@ -1,8 +1,8 @@
 import { EntityRelationSelection } from "../../selection/entity-selection";
-import { Entity } from "../entity";
-import { EntityMap } from "../entity-map";
-import { relationEntries } from "../relation-entries.fn";
-import { EntitySchema } from "../schema/entity-schema";
+import { EntityMap } from "../structures/entity-map";
+import { EntitySchema } from "../structures/entity-schema";
+import { Entity } from "../types/entity";
+import { relationEntries } from "./relation-entries.fn";
 
 export function toEntityMap(
     schema: EntitySchema,

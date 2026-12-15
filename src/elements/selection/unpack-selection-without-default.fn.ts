@@ -1,6 +1,6 @@
-import { EntityProperty } from "../entity/schema/entity-property";
-import { isEntityRelationProperty } from "../entity/schema/entity-relation-property";
-import { EntitySchema } from "../entity/schema/entity-schema";
+import { EntityProperty } from "../entity/structures/entity-property";
+import { isEntityRelationProperty } from "../entity/structures/entity-relation-property";
+import { EntitySchema } from "../entity/structures/entity-schema";
 import { EntitySelection, PackedEntitySelection } from "./entity-selection";
 import { getDefaultSelection } from "./get-default-selection.fn";
 

@@ -1,5 +1,5 @@
 import { Primitive, Unbox } from "@entity-space/utils";
-import { Entity } from "../../entity/entity";
+import { Entity } from "../../entity/types/entity";
 import {
     WhereEntityShape,
     WhereEqualsShape,

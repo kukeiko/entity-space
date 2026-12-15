@@ -1,7 +1,7 @@
 import { EntityRelationSelection } from "../../selection/entity-selection";
-import { Entity } from "../entity";
-import { relationEntries } from "../relation-entries.fn";
-import { EntitySchema } from "../schema/entity-schema";
+import { EntitySchema } from "../structures/entity-schema";
+import { Entity } from "../types/entity";
+import { relationEntries } from "./relation-entries.fn";
 
 export function writeRelationJoins(
     schema: EntitySchema,

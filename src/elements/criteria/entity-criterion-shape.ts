@@ -1,6 +1,6 @@
 import { Class, isPrimitiveType, Primitive, Unbox } from "@entity-space/utils";
 import { intersection, isPlainObject } from "lodash";
-import { Entity } from "../entity/entity";
+import { Entity } from "../entity/types/entity";
 import { CriterionShape } from "./criterion-shape";
 import { EntityCriterion } from "./entity-criterion";
 import { EqualsCriterionShape } from "./equals-criterion-shape";

@@ -1,6 +1,6 @@
 import { compareValue, readPath } from "@entity-space/utils";
-import { Entity } from "../entity";
-import { EntitySort } from "../entity-sort";
+import { EntitySort } from "../structures/entity-sort";
+import { Entity } from "../types/entity";
 
 export function sortEntities(entities: readonly Entity[], sort: EntitySort): Entity[] {
     return entities.slice().sort((entityA, entityB) => {

@@ -1,6 +1,6 @@
 import { isPrimitive, Primitive, Unbox } from "@entity-space/utils";
 import { isPlainObject } from "lodash";
-import { Entity, isEntity } from "../entity/entity";
+import { Entity, isEntity } from "../entity/types/entity";
 import { Criterion } from "./criterion";
 import { EqualsCriterion } from "./equals-criterion";
 import { InArrayCriterion } from "./in-array-criterion";

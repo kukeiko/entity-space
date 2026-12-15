@@ -1,4 +1,4 @@
-import { EntityBlueprint } from "../../entity/blueprint/entity-blueprint";
+import { EntityBlueprint } from "../../entity/entity-blueprint";
 
 const { register, id, number, string, boolean, entity, discriminator, array } = EntityBlueprint;
 

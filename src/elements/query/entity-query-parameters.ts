@@ -1,5 +1,5 @@
-import { Entity } from "../entity/entity";
-import { EntitySchema } from "../entity/schema/entity-schema";
+import { EntitySchema } from "../entity/structures/entity-schema";
+import { Entity } from "../entity/types/entity";
 
 export class EntityQueryParameters {
     constructor(schema: EntitySchema, parameters: Entity) {

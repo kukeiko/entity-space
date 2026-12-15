@@ -1,5 +1,5 @@
-import { isEntityRelationProperty } from "../entity/schema/entity-relation-property";
-import { EntitySchema } from "../entity/schema/entity-schema";
+import { isEntityRelationProperty } from "../entity/structures/entity-relation-property";
+import { EntitySchema } from "../entity/structures/entity-schema";
 import { EntitySelection, PackedEntitySelection } from "./entity-selection";
 
 function packEntitySelectionCore(

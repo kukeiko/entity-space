@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EntitySchemaCatalog } from "../../entity/entity-schema-catalog";
+import { EntitySchemaCatalog } from "../../entity/components/entity-schema-catalog";
 import { Song, SongBlueprint } from "../../testing";
 import { whereEntityToCriterion } from "./where-entity-to-criterion.fn";
 import { WhereEntity } from "./where-entity.type";

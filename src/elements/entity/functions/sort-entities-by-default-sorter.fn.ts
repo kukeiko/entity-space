@@ -1,5 +1,5 @@
-import { Entity } from "../entity";
-import { EntitySchema } from "../schema/entity-schema";
+import { EntitySchema } from "../structures/entity-schema";
+import { Entity } from "../types/entity";
 
 export function sortEntitiesByDefaultSorter(schema: EntitySchema, entities: readonly Entity[]): Entity[] {
     const sorter = schema.getSorter();

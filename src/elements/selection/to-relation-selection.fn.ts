@@ -1,4 +1,4 @@
-import { EntitySchema } from "../entity/schema/entity-schema";
+import { EntitySchema } from "../entity/structures/entity-schema";
 import { EntityRelationSelection, EntitySelection } from "./entity-selection";
 
 export function toRelationSelection(schema: EntitySchema, selection: EntitySelection): EntityRelationSelection {

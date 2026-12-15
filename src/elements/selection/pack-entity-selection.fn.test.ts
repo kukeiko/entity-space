@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { EntityBlueprint } from "../entity/blueprint/entity-blueprint";
-import { EntitySchemaCatalog } from "../entity/entity-schema-catalog";
+import { EntitySchemaCatalog } from "../entity/components/entity-schema-catalog";
+import { EntityBlueprint } from "../entity/entity-blueprint";
 import { AlbumBlueprint, Folder, FolderBlueprint, TreeBlueprint } from "../testing";
 import { TypedEntitySelection } from "./entity-selection";
 import { getDefaultSelection } from "./get-default-selection.fn";
