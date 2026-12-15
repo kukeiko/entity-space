@@ -1,11 +1,11 @@
 import { SelectEntity } from "@entity-space/elements";
 import { Artist, ArtistBlueprint, RecordMetadataBlueprint, Song, SongBlueprint } from "@entity-space/elements/testing";
 import { beforeEach, describe, expect, it } from "vitest";
-import { EntityWorkspace } from "../entity-workspace";
-import { TestFacade, TestRepository } from "../testing";
-import { createMetadata } from "../testing/create-metadata.fn";
+import { EntityWorkspace } from "../../entity-workspace";
+import { TestFacade, TestRepository } from "../../testing";
+import { createMetadata } from "../../testing/create-metadata.fn";
 
-describe("[from archive] system supports", () => {
+describe("query", () => {
     let facade: TestFacade;
     let repository: TestRepository;
     let workspace: EntityWorkspace;
@@ -143,21 +143,6 @@ describe("[from archive] system supports", () => {
             expect(loadArtistById).toHaveBeenCalledTimes(artists.length);
         });
 
-        // [todo] ❌ cache invalidation currently not available like this
-        it.skip("invalidating the cache", async () => {
-            // // arrange
-            // const expected = artists[0];
-            // const id = expected.id;
-            // const loadArtistById = addLoadArtistById();
-            // // act
-            // await workspace.from(ArtistBlueprint).where({ id }).cache(true).findOne(); // load into cache
-            // workspace.invalidate(ArtistBlueprint, { where: { id } });
-            // const actual = await workspace.from(ArtistBlueprint).where({ id }).cache(true).findOne();
-            // // assert
-            // expect(actual).toEqual(expected);
-            // expect(loadArtistById).toHaveBeenCalledTimes(2);
-        });
-
         // [todo] ❌ add "by loading from cache" tests
         describe("and hydration of", () => {
             describe("a relation", () => {
@@ -284,21 +269,6 @@ describe("[from archive] system supports", () => {
                 expect(loadArtistsById).toHaveBeenCalledTimes(2);
                 expect(loadArtistsById).toHaveBeenNthCalledWith(1, [loadIntoCacheId]);
                 expect(loadArtistsById).toHaveBeenNthCalledWith(2, expectedLoadFromSourceIds);
-            });
-
-            // [todo] ❌ cache invalidation currently not available like this
-            it.skip("invalidating the cache", async () => {
-                //     // arrange
-                //     const expected = artists.slice();
-                //     const id = expected.map(artist => artist.id);
-                //     const loadArtistsById = addLoadArtistsById();
-                //     // act
-                //     await workspace.from(ArtistBlueprint).where({ id }).getAll(); // load into cache
-                //     workspace.invalidate(ArtistBlueprint, { where: { id } });
-                //     const actual = await workspace.from(ArtistBlueprint).where({ id }).getAll();
-                //     // assert
-                //     expect(actual).toEqual(expected);
-                //     expect(loadArtistsById).toHaveBeenCalledTimes(2);
             });
         });
 
@@ -490,23 +460,5 @@ describe("[from archive] system supports", () => {
         // expect(actual).toEqual(expected);
         // expect(loadSongById).toHaveBeenCalledTimes(1);
         // expect(loadSongByName).toHaveBeenCalledTimes(1);
-    });
-
-    // [todo] ❌ cache invalidation currently not available like this
-    it.skip("invalidating the cache by ids", async () => {
-        //     // arrange
-        //     const expected = artists.slice();
-        //     const id = expected.map(artist => artist.id);
-        //     const invalidatedIds = id.filter((_, index) => index % 2 == 0);
-        //     const loadArtistsById = addLoadArtistsById();
-        //     // act
-        //     await workspace.from(ArtistBlueprint).where({ id }).cache(true).getAll(); // load into cache
-        //     workspace.invalidate(ArtistBlueprint, { where: { id: invalidatedIds } });
-        //     const actual = await workspace.from(ArtistBlueprint).where({ id }).cache(true).getAll();
-        //     // assert
-        //     expect(actual).toEqual(expected);
-        //     expect(loadArtistsById).toHaveBeenCalledTimes(2);
-        //     expect(loadArtistsById).toHaveBeenNthCalledWith(1, id);
-        //     expect(loadArtistsById).toHaveBeenNthCalledWith(2, invalidatedIds);
     });
 });
