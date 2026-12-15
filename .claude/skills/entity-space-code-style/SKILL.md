@@ -5,7 +5,9 @@ description: Use before creating new types, classes, functions or files in entit
 
 # Code style
 
-The author prefers classes. Model domain concepts and pipeline stages as classes with behavior, not as plain object literals passed between free functions. Look at neighboring code (`src/execution/mutation/`, `src/execution/hydration/`, `src/execution/sourcing/`) before adding something new, and match it.
+The author prefers classes. Model domain concepts and pipeline stages as classes with behavior, not as plain object literals passed between free functions.
+
+The rules below cover the common cases: apply them directly, without surveying other folders first. Only if something is not covered here, open one existing file of the same kind in the folder you are working in and match it. For layout examples: `src/execution/mutation/` (large feature, split into subfolders), `src/execution/hydration/` (small, flat).
 
 ## Classes
 

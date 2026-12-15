@@ -1,6 +1,6 @@
 {
     "name": "@entity-space/elements",
-    "version": "0.7.0-alpha.14",
+    "version": "0.7.0-beta.1",
     "license": "MIT",
     "repository": {
         "type": "git",
@@ -12,8 +12,8 @@
         "require": "./cjs/index.js"
     },
     "dependencies": {
-        "@entity-space/lexer": "0.7.0-alpha.14",
-        "@entity-space/utils": "0.7.0-alpha.14",
+        "@entity-space/lexer": "0.7.0-beta.1",
+        "@entity-space/utils": "0.7.0-beta.1",
         "lodash": "4.17.21"
     }
 }
