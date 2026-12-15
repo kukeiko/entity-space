@@ -47,7 +47,7 @@ export function whereEntityToCriterion(schema: EntitySchema, where: WhereEntity)
         } else if (isWhereGreater(value)) {
             criterion[key] = new InRangeCriterion(value.$greater, undefined, false);
         } else if (isWhereGreaterEquals(value)) {
-            criterion[key] = new InRangeCriterion(value.$greaterEqals, undefined);
+            criterion[key] = new InRangeCriterion(value.$greaterEquals, undefined);
         } else if (isWhereLesser(value)) {
             criterion[key] = new InRangeCriterion(undefined, value.$lesser, false);
         } else if (isWhereLesserEquals(value)) {

@@ -75,7 +75,7 @@ describe(whereEntityToCriterion, () => {
 
         it("greater-equals", () => {
             // arrange
-            const where: WhereEntity<Song> = { artistId: { $greaterEqals: 2 } };
+            const where: WhereEntity<Song> = { artistId: { $greaterEquals: 2 } };
 
             // act & assert
             expect(whereEntityToCriterion(songSchema, where)?.toString()).toEqual("{ artistId: [2, ...] }");
@@ -164,7 +164,7 @@ describe(whereEntityToCriterion, () => {
 
             it("greater-equals", () => {
                 // arrange
-                const where: WhereEntity<Song> = { artist: { id: { $greaterEqals: 2 } } };
+                const where: WhereEntity<Song> = { artist: { id: { $greaterEquals: 2 } } };
 
                 // act & assert
                 expect(whereEntityToCriterion(songSchema, where)?.toString()).toEqual("{ artist: { id: [2, ...] } }");

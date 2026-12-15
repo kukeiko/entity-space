@@ -133,8 +133,8 @@ function primitiveToODataCriterion(
         }
     } else if (criterion.$greater !== undefined) {
         return { property: name, operation: "gt", value: criterion.$greater };
-    } else if (criterion.$greaterEqals !== undefined) {
-        return { property: name, operation: "ge", value: criterion.$greaterEqals };
+    } else if (criterion.$greaterEquals !== undefined) {
+        return { property: name, operation: "ge", value: criterion.$greaterEquals };
     } else if (criterion.$lesser !== undefined) {
         return { property: name, operation: "lt", value: criterion.$lesser };
     } else if (criterion.$lesserEquals !== undefined) {

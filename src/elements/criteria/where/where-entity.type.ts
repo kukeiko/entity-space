@@ -7,7 +7,7 @@ export type WhereInArray<T = any> = { $inArray: T[] };
 export type WhereNotInArray<T = any> = { $notInArray: T[] };
 export type WhereInRange<T = any> = { $inRange: [T | undefined, T | undefined] };
 export type WhereGreater<T = any> = { $greater: T };
-export type WhereGreaterEquals<T = any> = { $greaterEqals: T };
+export type WhereGreaterEquals<T = any> = { $greaterEquals: T };
 export type WhereLesser<T = any> = { $lesser: T };
 export type WhereLesserEquals<T = any> = { $lesserEquals: T };
 
@@ -66,7 +66,7 @@ export function isWhereGreater(value: any): value is WhereGreater {
 }
 
 export function isWhereGreaterEquals(value: any): value is WhereGreaterEquals {
-    return isObject(value) && (value as WhereGreaterEquals).$greaterEqals !== undefined;
+    return isObject(value) && (value as WhereGreaterEquals).$greaterEquals !== undefined;
 }
 
 export function isWhereLesser(value: any): value is WhereLesser {
