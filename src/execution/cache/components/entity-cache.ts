@@ -270,12 +270,7 @@ export class EntityCache {
     }
 
     #getMissingInMap(schema: EntitySchema, previous: readonly Entity[], next: readonly Entity[]): Entity[] {
-        const nextMap = new ComplexKeyMap(schema.getIdPaths());
-
-        for (const nextEntity of next) {
-            nextMap.set(nextEntity, nextEntity);
-        }
-
+        const nextMap = new ComplexKeyMap(schema.getIdPaths(), next);
         const evicted: Entity[] = [];
 
         for (const previousEntity of previous) {

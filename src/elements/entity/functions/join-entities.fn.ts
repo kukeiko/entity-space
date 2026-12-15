@@ -9,11 +9,7 @@ export function joinEntities(
 ): void {
     if (relation.isArray()) {
         if (relation.joinFromIsContainer()) {
-            const joinedEntitiesMap = new ComplexKeyMap<Entity, Entity>(relation.getJoinTo());
-
-            for (const joinedEntity of joinedEntities) {
-                joinedEntitiesMap.set(joinedEntity, joinedEntity);
-            }
+            const joinedEntitiesMap = new ComplexKeyMap<Entity, Entity>(relation.getJoinTo(), joinedEntities);
 
             for (const entity of entities) {
                 // [todo] ❌ if relationIds is null, set relation to null as well if nullable. check other joins in this fn() as well.
@@ -24,15 +20,17 @@ export function joinEntities(
         } else {
             const joinedEntitiesMap = new ComplexKeyMap<Entity, Entity[]>(relation.getJoinTo());
 
-            for (const joinedEntity of joinedEntities) {
-                if (relation.joinToIsContainer()) {
+            if (relation.joinToIsContainer()) {
+                for (const joinedEntity of joinedEntities) {
                     for (const flatKey of permutateEntries(pickPaths(joinedEntity, relation.getJoinTo()))) {
                         joinedEntitiesMap.set(flatKey, [joinedEntity], (previous, current) => {
                             previous.push(current[0]);
                             return previous;
                         });
                     }
-                } else {
+                }
+            } else {
+                for (const joinedEntity of joinedEntities) {
                     joinedEntitiesMap.set(joinedEntity, [joinedEntity], (previous, current) => {
                         previous.push(current[0]);
                         return previous;
@@ -45,11 +43,7 @@ export function joinEntities(
             }
         }
     } else {
-        const joinedEntitiesMap = new ComplexKeyMap<Entity, Entity>(relation.getJoinTo());
-
-        for (const joinedEntity of joinedEntities) {
-            joinedEntitiesMap.set(joinedEntity, joinedEntity);
-        }
+        const joinedEntitiesMap = new ComplexKeyMap<Entity, Entity>(relation.getJoinTo(), joinedEntities);
 
         for (const entity of entities) {
             entity[relation.getName()] =

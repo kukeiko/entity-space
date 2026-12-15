@@ -10,7 +10,7 @@ export class ComplexKeyMap<Key extends Record<string, any> = Record<string, any>
     /**
      * @param keyPropertyPaths One or more strings, where each string points to a property. Use dots for nested properties.
      */
-    constructor(keyPropertyPaths: readonly Path[]) {
+    constructor(keyPropertyPaths: readonly Path[], entries?: readonly [Key, Value][] | readonly (Key & Value)[]) {
         let leadingPaths: Path[], lastPath: Path;
 
         assertValidPaths(keyPropertyPaths);
@@ -25,6 +25,16 @@ export class ComplexKeyMap<Key extends Record<string, any> = Record<string, any>
 
         this.leadingPaths = leadingPaths;
         this.lastPath = lastPath;
+
+        if (entries !== undefined) {
+            for (const entry of entries) {
+                if (Array.isArray(entry)) {
+                    this.set(entry[0], entry[1]);
+                } else {
+                    this.set(entry, entry);
+                }
+            }
+        }
     }
 
     protected readonly map = new Map<unknown, unknown>();

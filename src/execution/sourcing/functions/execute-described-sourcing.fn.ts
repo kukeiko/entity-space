@@ -1,7 +1,7 @@
 import {
     Entity,
     EntityQuery,
-    deduplicateEntities,
+    deduplicateEntitiesById,
     intersectCriterionWithSelection,
     sortEntitiesByDefaultSorter,
 } from "@entity-space/elements";
@@ -18,7 +18,7 @@ export async function executeDescribedSourcing(
     let entities = nestedEntities.flat();
 
     if (sourcings.length > 1 && query.getSchema().hasId()) {
-        entities = deduplicateEntities(query.getSchema(), entities);
+        entities = deduplicateEntitiesById(query.getSchema(), entities);
     }
 
     const criterion = query.getCriterion();

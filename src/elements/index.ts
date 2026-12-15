@@ -23,7 +23,7 @@ export * from "./entity/entity-blueprint-property";
 export * from "./entity/functions/assign-temporary-ids.fn";
 export * from "./entity/functions/construct-entity.fn";
 export * from "./entity/functions/copy-entities.fn";
-export * from "./entity/functions/deduplicate-entities.fn";
+export * from "./entity/functions/deduplicate-entities-by-id.fn";
 export * from "./entity/functions/dto-to-entity.fn";
 export * from "./entity/functions/entity-has-id.fn";
 export * from "./entity/functions/entity-to-creatable-dto.fn";

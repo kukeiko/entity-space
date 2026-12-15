@@ -1,6 +1,6 @@
 import {
     Criterion,
-    deduplicateEntities,
+    deduplicateEntitiesById,
     Entity,
     EntityQueryParameters,
     EntitySchema,
@@ -45,7 +45,7 @@ export class EntityUnpagedCache {
             this.#criteria = [];
             this.#hasAll = true;
         } else {
-            this.#entities = deduplicateEntities(this.#schema, [...this.#entities, ...entities]);
+            this.#entities = deduplicateEntitiesById(this.#schema, [...this.#entities, ...entities]);
             // [todo] ❌ need method "mergeCriteria()"
             this.#criteria.push(criterion);
             this.#hasAll = false;
