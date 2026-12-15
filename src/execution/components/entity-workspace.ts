@@ -10,25 +10,10 @@ import {
 } from "@entity-space/elements";
 import { Class } from "@entity-space/utils";
 import { uniqBy } from "lodash";
-import {
-    concat,
-    defer,
-    delay,
-    filter,
-    finalize,
-    from,
-    map,
-    Observable,
-    of,
-    repeat,
-    startWith,
-    Subject,
-    switchMap,
-    tap,
-} from "rxjs";
+import { defer, filter, from, map, Observable, of, startWith, tap } from "rxjs";
 import { EntityCache } from "../cache/components/entity-cache";
 import { upsertToCache } from "../cache/functions/upsert-to-cache.fn";
-import { executeQuery } from "../functions/execute-query.fn";
+import { query$ } from "../functions/query.fn";
 import { describeHydration } from "../hydration/functions/describe-hydration.fn";
 import { executeDescribedHydration } from "../hydration/functions/execute-described-hydration.fn";
 import { planMutation } from "../mutation/functions/plan-mutation.fn";
@@ -40,14 +25,14 @@ import { EntityHydrationBuilder } from "./entity-hydration-builder";
 import { EntityMapper } from "./entity-mapper";
 import { EntityMutationBuilder } from "./entity-mutation-builder";
 import { EntityQueryBuilder } from "./entity-query-builder";
-import { EntityServiceContainer } from "./entity-service-container";
+import { EntityServices } from "./entity-service-container";
 
 export class EntityWorkspace {
-    constructor(services: EntityServiceContainer) {
+    constructor(services: EntityServices) {
         this.#services = services;
     }
 
-    readonly #services: EntityServiceContainer;
+    readonly #services: EntityServices;
 
     for<T>(blueprint: Class<T>): EntityHydrationBuilder<EntityBlueprint.Type<T>> {
         return new EntityHydrationBuilder(blueprint, args => this.#hydrate$(args));
@@ -55,16 +40,18 @@ export class EntityWorkspace {
 
     from<T extends Class[] | Class>(blueprint: T): EntityQueryBuilder<EntityBlueprint.Type<T>> {
         const schema = this.#services.getCatalog().getSchemaByBlueprint(blueprint);
-        return new EntityQueryBuilder(this.#services, schema, (query, options) => this.#query$(query, options));
+        return new EntityQueryBuilder(this.#services, schema, (query, options) =>
+            query$(this.#services, query, options),
+        );
     }
 
     executeQueryString$(queryString: string, options?: EntityQueryOptions): Observable<Entity[]> {
         const query = parseQuery(queryString, this.#services.getCatalog());
-        return this.#query$(query, options ?? {});
+        return query$(this.#services, query, options);
     }
 
     executeQuery$(query: EntityQuery, options?: EntityQueryOptions): Observable<Entity[]> {
-        return this.#query$(query, options ?? {});
+        return query$(this.#services, query, options);
     }
 
     in<T extends Class | Class[]>(blueprint: T): EntityMutationBuilder<T> {
@@ -101,158 +88,6 @@ export class EntityWorkspace {
             schema,
             entity,
             selection ? toRelationSelection(schema, unpackSelection(schema, selection)) : undefined,
-        );
-    }
-
-    #query$<T>(query: EntityQuery | false, options: EntityQueryOptions): Observable<T[]> {
-        return defer(() => {
-            const { cache, isLoading$ } = options;
-
-            if (query === false) {
-                // [todo] ❌ trace that a query was effectively ignored
-                return of([]);
-            }
-
-            this.#services.getTracing().querySpawned(query);
-            const cacheOptions = this.#toCacheOptions(cache);
-            const cacheKey = cacheOptions ? cacheOptions.key : undefined;
-            let stream$: Observable<T[]>;
-
-            if (cacheOptions === false) {
-                stream$ = this.#loadFromSource$<T>(query, isLoading$);
-            } else {
-                const cache = this.#services.getOrCreateCache(cacheKey);
-                const maxTimestamp = this.#toMaxTimestamp(cacheOptions);
-                const reactiveAdditionalBlueprints =
-                    typeof cacheOptions.reactive === "object" ? cacheOptions.reactive.additionalBlueprints : undefined;
-
-                const reload$ = cacheOptions.reactive
-                    ? this.#getReactiveReloadTrigger(query, cache, reactiveAdditionalBlueprints)
-                    : of(undefined);
-
-                let load$: Observable<T[]>;
-
-                if (!cacheOptions.refresh) {
-                    load$ = this.#loadFromCacheAndSource$<T>(query, cache, isLoading$, maxTimestamp);
-                } else {
-                    const loadFreshDelay = cacheOptions.refreshDelay ?? 0;
-                    const refreshInterval = cacheOptions.refreshInterval;
-
-                    load$ = this.#loadFromCacheThenRefreshFromSource$<T>(
-                        query,
-                        cache,
-                        loadFreshDelay,
-                        refreshInterval,
-                        isLoading$,
-                        maxTimestamp,
-                    );
-                }
-
-                stream$ = reload$.pipe(switchMap(() => load$));
-            }
-
-            return stream$.pipe(
-                tap(() => {
-                    // [todo] ❌ add "query emit" trace with number of entities returned
-                }),
-                finalize(() => {
-                    this.#services.getTracing().queryResolved(query);
-                }),
-            );
-        });
-    }
-
-    #toMaxTimestamp(cacheOptions: QueryCacheOptions): string | undefined {
-        let maxTimestamp: string | undefined;
-
-        if (cacheOptions.maxAge) {
-            if (typeof cacheOptions.maxAge === "number") {
-                maxTimestamp = new Date(Date.now() - cacheOptions.maxAge * 1000).toISOString();
-            } else {
-                maxTimestamp = cacheOptions.maxAge;
-            }
-        }
-
-        return maxTimestamp;
-    }
-
-    #loadFromSource$<T>(query: EntityQuery, isLoading$?: Subject<boolean>): Observable<T[]> {
-        const cache = new EntityCache(this.#services.getTracing());
-        const context = new EntityQueryExecutionContext(query, cache, { loadFromSource: true });
-
-        return defer(() => {
-            isLoading$?.next(true);
-
-            return executeQuery<T>(this.#services, query, context);
-        }).pipe(finalize(() => isLoading$?.next(false)));
-    }
-
-    #loadFromCacheAndSource$<T>(
-        query: EntityQuery,
-        cache: EntityCache,
-        isLoading$?: Subject<boolean>,
-        maxTimestamp?: string,
-    ): Observable<T[]> {
-        const context = new EntityQueryExecutionContext(query, cache, {
-            loadFromSource: true,
-            readFromCache: true,
-            writeToCache: true,
-            maxTimestamp,
-        });
-
-        return defer(() => {
-            isLoading$?.next(true);
-            return executeQuery<T>(this.#services, query, context);
-        }).pipe(finalize(() => isLoading$?.next(false)));
-    }
-
-    #loadFromCacheThenRefreshFromSource$<T>(
-        query: EntityQuery,
-        cache: EntityCache,
-        refreshDelay = 0,
-        refreshInterval?: number,
-        isLoading$?: Subject<boolean>,
-        maxTimestamp?: string,
-    ): Observable<T[]> {
-        return concat(
-            defer(() => {
-                if (!cache.subtractByCache(query)) {
-                    // if the query is not fully cached, skip refresh delay and load from source immediately
-                    refreshDelay = 0;
-                }
-
-                const context = new EntityQueryExecutionContext(query, cache, {
-                    loadFromSource: false,
-                    readFromCache: true,
-                    maxTimestamp,
-                });
-
-                return executeQuery<T>(this.#services, query, context);
-            }),
-            defer(() => {
-                const loadFromSource$ = of(undefined).pipe(
-                    delay(refreshDelay),
-                    switchMap(() => {
-                        isLoading$?.next(true);
-                        const context = new EntityQueryExecutionContext(query, cache, {
-                            loadFromSource: true,
-                            readFromCache: false,
-                            writeToCache: true,
-                        });
-
-                        return executeQuery<T>(this.#services, query, context);
-                    }),
-                    finalize(() => {
-                        isLoading$?.next(false);
-                    }),
-                );
-
-                if (refreshInterval) {
-                    return loadFromSource$.pipe(repeat({ delay: refreshInterval }));
-                }
-
-                return loadFromSource$;
-            }),
         );
     }
 
