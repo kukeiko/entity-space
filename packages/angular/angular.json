@@ -1,0 +1,35 @@
+{
+    "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+    "version": 1,
+    "newProjectRoot": ".",
+    "cli": {
+        "packageManager": "pnpm",
+        "analytics": false
+    },
+    "projects": {
+        "entity-space-angular": {
+            "projectType": "library",
+            "root": "",
+            "sourceRoot": "src",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:library",
+                    "options": {
+                        "tsConfig": "tsconfig.lib.json",
+                        "outputPath": "dist",
+                        "compilationMode": "partial",
+                        "allowedNonPeerDependencies": ["^@entity-space/"]
+                    }
+                },
+                "test": {
+                    "builder": "@angular/build:unit-test",
+                    "options": {
+                        "buildTarget": "entity-space-angular:build",
+                        "tsConfig": "tsconfig.spec.json",
+                        "include": ["src/**/*.test.ts"]
+                    }
+                }
+            }
+        }
+    }
+}

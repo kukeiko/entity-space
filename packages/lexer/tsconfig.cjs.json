@@ -1,0 +1,14 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "module": "commonjs",
+        "moduleResolution": "bundler",
+        "outDir": "./dist/cjs",
+        "tsBuildInfoFile": "./dist/cjs.tsbuildinfo"
+    },
+    "references": [
+        {
+            "path": "../utils/tsconfig.json"
+        }
+    ]
+}

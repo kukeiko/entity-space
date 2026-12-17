@@ -1,6 +1,7 @@
-/.yarn
-/dist
-/tmp
 /coverage
 /node_modules
+node_modules
+packages/*/dist
+apps/*/dist
+.angular/
 tsconfig.vitest-temp.json

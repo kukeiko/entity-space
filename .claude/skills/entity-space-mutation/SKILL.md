@@ -5,7 +5,7 @@ description: Use when you need to understand mutators and how save, sync and del
 
 # Mutation
 
-Mutations persist entity changes through callbacks (mutators) registered with `EntityServiceContainer.for(blueprint)`. Code lives in `src/execution/mutation/` plus `src/execution/entity-mutation-builder.ts`. `EntityWorkspace.in()` wires the builder to `planMutation()`.
+Mutations persist entity changes through callbacks (mutators) registered with `EntityServiceContainer.for(blueprint)`. Code lives in `packages/execution/src/mutation/` plus `packages/execution/src/components/entity-mutation-builder.ts`. `EntityWorkspace.in()` wires the builder to `planMutation()`.
 
 ## Core concept: next & previous
 

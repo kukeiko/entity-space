@@ -1,0 +1,45 @@
+{
+    "name": "@entity-space/elements",
+    "version": "0.7.0-beta.1",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/kukeiko/entity-space"
+    },
+    "engines": {
+        "node": ">=18"
+    },
+    "type": "module",
+    "sideEffects": false,
+    "files": [
+        "dist",
+        "!dist/*.tsbuildinfo"
+    ],
+    "main": "./dist/cjs/index.js",
+    "module": "./dist/esm/index.js",
+    "types": "./dist/esm/index.d.ts",
+    "exports": {
+        ".": {
+            "@entity-space/source": "./src/index.ts",
+            "import": {
+                "types": "./dist/esm/index.d.ts",
+                "default": "./dist/esm/index.js"
+            },
+            "require": {
+                "types": "./dist/cjs/index.d.ts",
+                "default": "./dist/cjs/index.js"
+            }
+        },
+        "./testing": {
+            "@entity-space/source": "./src/testing/index.ts"
+        }
+    },
+    "dependencies": {
+        "@entity-space/lexer": "workspace:*",
+        "@entity-space/utils": "workspace:*",
+        "lodash": "^4.17.21"
+    },
+    "devDependencies": {
+        "@types/lodash": "catalog:"
+    }
+}

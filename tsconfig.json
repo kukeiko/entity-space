@@ -1,17 +1,11 @@
 {
     "extends": "./tsconfig.base.json",
     "compilerOptions": {
-        "baseUrl": ".",
-        "types": ["node"],
-        "paths": {
-            "@entity-space/elements": ["src/elements/index.ts"],
-            "@entity-space/elements/testing": ["src/elements/testing/index.ts"],
-            "@entity-space/execution": ["src/execution/index.ts"],
-            "@entity-space/execution/testing": ["src/execution/testing/index.ts"],
-            "@entity-space/lexer": ["src/lexer/index.ts"],
-            "@entity-space/utils": ["src/utils/index.ts"]
-        }
+        "composite": false,
+        "declaration": false,
+        "noEmit": true,
+        "types": ["node"]
     },
-    "include": ["./**/*.ts"],
-    "exclude": ["node_modules", "dist"]
+    "include": ["packages/*/src/**/*.ts", "test/**/*.ts"],
+    "exclude": ["node_modules", "**/dist"]
 }

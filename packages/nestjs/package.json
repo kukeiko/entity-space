@@ -1,0 +1,50 @@
+{
+    "name": "@entity-space/nestjs",
+    "version": "0.7.0-beta.1",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/kukeiko/entity-space"
+    },
+    "engines": {
+        "node": ">=18"
+    },
+    "type": "module",
+    "sideEffects": false,
+    "files": [
+        "dist",
+        "!dist/*.tsbuildinfo"
+    ],
+    "main": "./dist/cjs/index.js",
+    "module": "./dist/esm/index.js",
+    "types": "./dist/esm/index.d.ts",
+    "exports": {
+        ".": {
+            "@entity-space/source": "./src/index.ts",
+            "import": {
+                "types": "./dist/esm/index.d.ts",
+                "default": "./dist/esm/index.js"
+            },
+            "require": {
+                "types": "./dist/cjs/index.d.ts",
+                "default": "./dist/cjs/index.js"
+            }
+        }
+    },
+    "dependencies": {
+        "@entity-space/elements": "workspace:*",
+        "@entity-space/execution": "workspace:*",
+        "@entity-space/utils": "workspace:*"
+    },
+    "peerDependencies": {
+        "@nestjs/common": ">=10 <13",
+        "rxjs": "^7.4.0"
+    },
+    "devDependencies": {
+        "@nestjs/common": "catalog:",
+        "@nestjs/core": "catalog:",
+        "@nestjs/testing": "catalog:",
+        "reflect-metadata": "catalog:",
+        "rxjs": "catalog:"
+    }
+}

@@ -1,0 +1,11 @@
+<h1>entity-space demo</h1>
+
+@if (products(); as products) {
+<ul>
+    @for (product of products; track product.id) {
+    <li>{{ product.name }}: {{ product.price | currency }}</li>
+    }
+</ul>
+} @else {
+<p>Loading products...</p>
+}

@@ -1,31 +1,19 @@
 {
-    "extends": "./tsconfig.base.json",
-    "compilerOptions": {
-        "composite": true,
-        "declaration": true,
-        "emitDecoratorMetadata": true,
-        "outDir": "./dist",
-        "rootDir": "./src",
-        "sourceMap": true
-    },
     "references": [
-        { "path": "./src/angular/tsconfig.json" },
-        { "path": "./src/angular/tsconfig.cjs.json" },
-        { "path": "./src/common/tsconfig.json" },
-        { "path": "./src/common/tsconfig.cjs.json" },
-        { "path": "./src/elements/tsconfig.json" },
-        { "path": "./src/elements/tsconfig.cjs.json" },
-        { "path": "./src/execution/tsconfig.json" },
-        { "path": "./src/execution/tsconfig.cjs.json" },
-        { "path": "./src/lexer/tsconfig.json" },
-        { "path": "./src/lexer/tsconfig.cjs.json" },
-        { "path": "./src/odata/tsconfig.json" },
-        { "path": "./src/odata/tsconfig.cjs.json" },
-        { "path": "./src/nestjs/tsconfig.json" },
-        { "path": "./src/nestjs/tsconfig.cjs.json" },
-        { "path": "./src/utils/tsconfig.json" },
-        { "path": "./src/utils/tsconfig.cjs.json" }
+        { "path": "./packages/utils/tsconfig.json" },
+        { "path": "./packages/utils/tsconfig.cjs.json" },
+        { "path": "./packages/lexer/tsconfig.json" },
+        { "path": "./packages/lexer/tsconfig.cjs.json" },
+        { "path": "./packages/elements/tsconfig.json" },
+        { "path": "./packages/elements/tsconfig.cjs.json" },
+        { "path": "./packages/execution/tsconfig.json" },
+        { "path": "./packages/execution/tsconfig.cjs.json" },
+        { "path": "./packages/odata/tsconfig.json" },
+        { "path": "./packages/odata/tsconfig.cjs.json" },
+        { "path": "./packages/common/tsconfig.json" },
+        { "path": "./packages/common/tsconfig.cjs.json" },
+        { "path": "./packages/nestjs/tsconfig.json" },
+        { "path": "./packages/nestjs/tsconfig.cjs.json" }
     ],
-    "files": [],
-    "exclude": ["node_modules"]
+    "files": []
 }

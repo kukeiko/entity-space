@@ -7,7 +7,7 @@ description: Use before creating new types, classes, functions or files in entit
 
 The author prefers classes. Model domain concepts and pipeline stages as classes with behavior, not as plain object literals passed between free functions.
 
-The rules below cover the common cases: apply them directly, without surveying other folders first. Only if something is not covered here, open one existing file of the same kind in the folder you are working in and match it. For layout examples: `src/execution/mutation/` (large feature, split into subfolders), `src/execution/hydration/` (small, flat).
+The rules below cover the common cases: apply them directly, without surveying other folders first. Only if something is not covered here, open one existing file of the same kind in the folder you are working in and match it. For layout examples: `packages/execution/src/mutation/` (large feature, split into subfolders), `packages/execution/src/hydration/` (small, flat).
 
 ## Classes
 
@@ -66,7 +66,7 @@ Work flows through classes named after their stage, prefixed with the stage: `De
 
 - File names are kebab-case and match the main export: `entity-change-node.ts` → `EntityChangeNode`.
 - Suffixes: `.fn.ts` functions, `.type.ts` type aliases, `.interface.ts` interfaces/options, `.test.ts` tests.
-- A larger feature folder splits into `components/` (behavioral classes, e.g. mutators), `structures/` (stateful/data classes), `functions/`, `types/` (see `src/execution/mutation/`). Smaller ones stay flat (`src/execution/hydration/`).
+- A larger feature folder splits into `components/` (behavioral classes, e.g. mutators), `structures/` (stateful/data classes), `functions/`, `types/` (see `packages/execution/src/mutation/`). Smaller ones stay flat (`packages/execution/src/hydration/`).
 - Public builders (`EntityMutationBuilder`, `EntityQueryBuilder`) are fluent: configuration methods return `this` (or a retyped `this`), and terminal methods start the work.
 
 ## Other conventions
@@ -76,4 +76,4 @@ Work flows through classes named after their stage, prefixed with the stage: `De
 - Utilities come from `@entity-space/utils` (`isDefined`, `unique`, `Path`, `ComplexKeyMap`) and `@entity-space/elements`; `lodash` is used for deep equality.
 - Iterate with `for (const x of xs)` instead of `xs.forEach(...)`. Use `for (const [index, x] of xs.entries())` when the index is needed.
 - Open work is marked inline: `// [todo] ❌ <what>` for missing work, `// [todo] ❓ <question>` for open questions.
-- Tests live in a `tests/` folder per package, use a test facade plus testing repositories (`src/execution/testing/`), and structure each test with `// arrange`, `// act`, `// assert`.
+- Tests live in a `tests/` folder per package, use a test facade plus testing repositories (`packages/execution/src/testing/`), and structure each test with `// arrange`, `// act`, `// assert`.

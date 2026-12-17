@@ -1,0 +1,34 @@
+{
+    "name": "demo-angular",
+    "version": "0.0.0",
+    "private": true,
+    "license": "MIT",
+    "scripts": {
+        "ng": "ng",
+        "start": "ng serve",
+        "build": "ng build",
+        "watch": "ng build --watch --configuration development",
+        "test": "ng test --watch=false"
+    },
+    "dependencies": {
+        "@angular/common": "catalog:",
+        "@angular/compiler": "catalog:",
+        "@angular/core": "catalog:",
+        "@angular/platform-browser": "catalog:",
+        "@angular/router": "catalog:",
+        "@entity-space/angular": "workspace:*",
+        "@entity-space/elements": "workspace:*",
+        "@entity-space/execution": "workspace:*",
+        "lodash": "catalog:",
+        "rxjs": "catalog:",
+        "tslib": "^2.3.0"
+    },
+    "devDependencies": {
+        "@angular/build": "catalog:",
+        "@angular/cli": "catalog:",
+        "@angular/compiler-cli": "catalog:",
+        "jsdom": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    }
+}
